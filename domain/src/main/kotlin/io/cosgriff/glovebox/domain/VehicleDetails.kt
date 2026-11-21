@@ -28,21 +28,32 @@ object VehicleText {
 
 enum class DrivingUse { NORMAL, SEVERE, MIXED }
 
-/** [tracked] reminders, and which intervals they follow. */
-data class ScheduleSummary(val tracked: Int, val severe: Int) {
+/**
+ * [tracked] reminders, and which intervals they follow: of the [changed] tracked ones severe use changes something on
+ * ([SevereUse]), [severe] are on it.
+ */
+data class ScheduleSummary(val tracked: Int, val changed: Int, val severe: Int) {
     val use: DrivingUse
         get() = when (severe) {
             0 -> DrivingUse.NORMAL
-            tracked -> DrivingUse.SEVERE
+            changed -> DrivingUse.SEVERE
             else -> DrivingUse.MIXED
         }
 }
 
+/** How a schedule is driven, worked out the same way for Vehicle details and the Schedule screen (#643). */
 object ScheduleSummaries {
-    /** [items] are each schedule item's (tracked, uses its severe interval). Untracked items don't count. */
-    fun of(items: List<Pair<Boolean, Boolean>>): ScheduleSummary {
-        val tracked = items.filter { it.first }
-        return ScheduleSummary(tracked.size, tracked.count { it.second })
+    /** One schedule item as a summary reads it: its severe interval (null for none), and whether it is a severe-only job. */
+    data class Item(val tracked: Boolean, val severe: Interval?, val severeOnly: Boolean, val useSevere: Boolean)
+
+    /**
+     * Untracked items don't count. Only the items severe use changes count towards Normal, Severe or Mixed, so a
+     * flag on one it changes nothing on, as older versions left, is ignored.
+     */
+    fun of(items: List<Item>): ScheduleSummary {
+        val tracked = items.filter { it.tracked }
+        val changed = tracked.filter { SevereUse.changes(it.severe, it.severeOnly) }
+        return ScheduleSummary(tracked.size, changed.size, changed.count { it.useSevere })
     }
 }
 

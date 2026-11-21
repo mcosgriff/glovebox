@@ -172,7 +172,7 @@ class ScheduleSetupViewModel @Inject constructor(
 
     fun chooseSevereUse(on: Boolean) {
         severeUse = on
-        items = items?.map { it.copy(useSevere = on) }
+        items = items?.map { it.severeUse(on) }
     }
 
     /** Whether the vehicle runs mostly on E85, for every item that has an E85 interval. */
@@ -307,7 +307,7 @@ fun ScheduleSetupScreen(
             }
 
             // Only where it changes something: a schedule none of whose jobs differs under severe use has no use for it.
-            if (items.any { it.severe != null || it.severeOnly }) {
+            if (items.any { it.severeChanges }) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel(stringResource(R.string.schedule_how_driven))
                     DrivingUseSwitch(severe = vm.severeUse, onPick = vm::chooseSevereUse)

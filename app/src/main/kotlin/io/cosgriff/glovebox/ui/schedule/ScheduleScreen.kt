@@ -408,7 +408,7 @@ internal fun ScheduleContent(
                 // An imported table doesn't need a schedule to be worth looking at.
                 if (hasMilestoneTable) MilestonesRow(onClick = { onOpenMilestones(v.id) })
             } else {
-                if (state.items.any { it.severe != null || it.severeOnly }) {
+                if (state.items.any { it.severeChanges }) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         SectionLabel(stringResource(R.string.schedule_how_driven))
                         DrivingUseSwitch(

@@ -61,6 +61,12 @@ Rules for setup, maker's schedules, drive and gearbox variants, Severe and E85, 
   swap)` for a caller that needs another swap).
 - Severe-only jobs (#136): `TrackedItem.of` returns null for them while `useSevere` is off. **One Normal / Severe
   switch, not one per condition** (the user's choice). The editor can't make one.
+- **Severe use is carried only by the items it changes** (#643, the owner's decision: "use the maker's schedule"): an
+  item with a severe interval, or a severe-only job (`SevereUse`). Every path that writes `useSevere` (setup's switch,
+  Schedule's switch, "Add missing", "Use the maker's schedule", the item editor) leaves every other item off, through
+  `toEntity` and `setSevereUseFor`. **Vehicle details and the Schedule screen say Normal, Severe or Mixed from one
+  count, `ScheduleSummaries.of`**, over the tracked items severe use changes, so a flag an older version left on any
+  other item reads as nothing (no migration; the switch clears it).
 - E85 (#33): a flex-fuel list's `e85` intervals are counted by while **"Runs mostly on E85"** is on, a separate
   switch shown only for items that have one, off by default; Normal / Severe is not folded into it (the
   owner's choice). **Take an item's interval through `ActiveInterval`**, never from `useSevere` alone; a reminder

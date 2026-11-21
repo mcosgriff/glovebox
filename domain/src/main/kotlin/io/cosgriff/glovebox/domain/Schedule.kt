@@ -147,6 +147,20 @@ object ActiveInterval {
 }
 
 /**
+ * Which schedule items carry severe use (#643): only those it changes, an item with a severe interval or a job only
+ * for severe use, as a maker's schedule marks them (the owner's decision). Every other item stays on normal use
+ * whatever the schedule is on, and the summaries ([ScheduleSummaries]) count only these, so a flag left on an item it
+ * changes nothing on reads as nothing.
+ */
+object SevereUse {
+    /** Whether severe use changes anything on an item with [severe] (null for none), or one only for severe use. */
+    fun changes(severe: Interval?, severeOnly: Boolean): Boolean = severe != null || severeOnly
+
+    /** The flag such an item carries while its schedule is [on] severe use. */
+    fun carried(on: Boolean, severe: Interval?, severeOnly: Boolean): Boolean = on && changes(severe, severeOnly)
+}
+
+/**
  * The interval a reminder counts by; whether its months are Glovebox's ([OilMonths]) rather than the item's own or the
  * owner's; and whether it is the owner's own oil change interval ([OwnOil]) rather than the item's figures.
  */

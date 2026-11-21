@@ -100,7 +100,7 @@ class ScheduleSetupScreenTest {
 
         compose.onNodeWithText(text(R.string.use_severe)).performScrollTo().performClick()
         compose.until { vm.severeUse }
-        assertTrue(vm.items!!.all { it.useSevere })
+        assertEquals(vm.items!!.map { it.severeChanges }, vm.items!!.map { it.useSevere })
         // A job with a different severe interval is marked as on it.
         assertTrue(compose.onAllNodesWithText(text(R.string.setup_severe_tag)).fetchSemanticsNodes().isNotEmpty())
 
