@@ -41,7 +41,10 @@ The one exception is `GradleDependency` (a newer library version): only the week
   The last task resolves the test runner `connectedDebugAndroidTest` fetches for `end-to-end`, which nothing
   else in the build resolves (#642); it needs no device.
   `--refresh-dependencies` matters: a warm cache records less than CI's cold one fetches. Read the diff; it is
-  the list of what is now trusted. Dependabot's PRs get the same command from `dependabot-verification.yml`.
+  the list of what is now trusted. **A signing key is trusted only once its fingerprint has been checked against
+  one its project publishes, not a key server** (#638). Keys that failed the check are in the tidy script's
+  `UNCONFIRMED`, which keeps them ignored (checksum only) on every regeneration; to trust one, check it and
+  delete its line. Dependabot's PRs get the same command from `dependabot-verification.yml`.
   To prune old entries, delete both files and run it again. Tesseract4Android (JitPack) is unsigned, so only
   its checksum vouches for it: **never accept a changed checksum for a version already in the file.**
   The root `build.gradle.kts` holds Bouncy Castle and httpclient on the build's and lint's classpaths above what
