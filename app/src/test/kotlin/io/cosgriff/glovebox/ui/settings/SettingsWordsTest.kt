@@ -11,7 +11,6 @@ import io.cosgriff.glovebox.domain.PasswordStrength
 import io.cosgriff.glovebox.domain.RecallCadence
 import io.cosgriff.glovebox.ui.screens.ScreenshotApp
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -49,13 +48,6 @@ class SettingsWordsTest {
         assertEquals(text(R.string.on), notificationsText(all))
         assertEquals(text(R.string.off), notificationsText(all.copy(serviceDue = false, overdue = false, recalls = false, mileage = false)))
         assertEquals("3 of 4 on", notificationsText(all.copy(recalls = false)))
-    }
-
-    @Test
-    fun `the schedule row names the one vehicle, counts several, and is left out with none`() {
-        assertNull(schedulesText(emptyList()))
-        assertEquals("2019 4Runner", schedulesText(listOf("2019 4Runner")))
-        assertEquals(counted(R.plurals.garage_vehicles, 2, "2"), schedulesText(listOf("2019 4Runner", "2013 GTI")))
     }
 
     @Test

@@ -124,12 +124,12 @@ import kotlin.time.Duration.Companion.milliseconds
 @Serializable data object ReminderRulesRoute : NavKey
 @Serializable data object NotificationsRoute : NavKey
 @Serializable data object BackupRoute : NavKey
-/** Adds data from a JSON file the user picks to one vehicle. */
 /**
- * [vehicleId] starts the page with that vehicle chosen, as Vehicle details opens it. [torqueOnly] is the
- * Torque & fastener specs page's import (#604): only a torque specs file, and torque specs come in no other way.
+ * Adds data from a file the user picks to the vehicle [vehicleId]: opened from that vehicle, never from Settings
+ * (#605). [torqueOnly] is the Torque & fastener specs page's import (#604): only a torque specs file, and torque
+ * specs come in no other way.
  */
-@Serializable data class ImportRoute(val vehicleId: Long? = null, val torqueOnly: Boolean = false) : NavKey
+@Serializable data class ImportRoute(val vehicleId: Long, val torqueOnly: Boolean = false) : NavKey
 @Serializable data object DeleteAllRoute : NavKey
 @Serializable data object AboutRoute : NavKey
 @Serializable data object PrivacyRoute : NavKey
@@ -540,6 +540,7 @@ fun GloveboxNavHost(screenModels: List<ViewModelStoreProvider>) {
                 ArchivedVehiclesScreen(
                     onBack = { nav.pop() },
                     onViewHistory = { vehicleId -> nav.push(ArchivedHistoryRoute(vehicleId)) },
+                    onImport = { vehicleId -> nav.push(ImportRoute(vehicleId)) },
                     onDelete = { vehicleId -> nav.push(DeleteVehicleRoute(vehicleId)) },
                     onMessage = showMessage,
                 )
@@ -661,10 +662,8 @@ fun GloveboxNavHost(screenModels: List<ViewModelStoreProvider>) {
                     onOpenRules = { nav.push(ReminderRulesRoute) },
                     onOpenNotifications = { nav.push(NotificationsRoute) },
                     onOpenBackup = { nav.push(BackupRoute) },
-                    onOpenImport = { nav.push(ImportRoute()) },
                     onDeleteAll = { nav.push(DeleteAllRoute) },
                     onOpenAbout = { nav.push(AboutRoute) },
-                    onOpenSchedule = { vehicleId -> nav.push(ScheduleRoute(vehicleId)) },
                     onOpenCategoryRules = { nav.push(CategoryRulesRoute) },
                 )
             }

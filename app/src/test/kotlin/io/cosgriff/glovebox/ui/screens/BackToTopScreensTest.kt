@@ -104,9 +104,9 @@ class BackToTopScreensTest {
     @Test
     fun settings() = check(string(R.string.settings_title)) {
         SettingsContent(
-            Fixtures.settings, Fixtures.settingsVehicles, canLock = true,
-            onOpenRules = {}, onOpenNotifications = {}, onOpenBackup = {}, onOpenImport = {}, onDeleteAll = {}, onOpenAbout = {},
-            onOpenSchedule = {}, onSetTheme = {}, onSetBiometric = {}, onSetLockDelay = {}, onSetHideInRecents = {},
+            Fixtures.settings, canLock = true,
+            onOpenRules = {}, onOpenNotifications = {}, onOpenBackup = {}, onDeleteAll = {}, onOpenAbout = {},
+            onSetTheme = {}, onSetBiometric = {}, onSetLockDelay = {}, onSetHideInRecents = {},
             onSetScannerDetails = {}, onPick = {}, onExport = {},
         )
     }

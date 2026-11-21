@@ -3,10 +3,7 @@ package io.cosgriff.glovebox.ui.settings
 import io.cosgriff.glovebox.ui.components.BackToTop
 import io.cosgriff.glovebox.ui.components.BackToTopRoom
 import io.cosgriff.glovebox.ui.screenState
-import io.cosgriff.glovebox.ui.service.shortName
 import io.cosgriff.glovebox.ui.components.ChoiceDialog
-import io.cosgriff.glovebox.ui.components.asChoice
-import io.cosgriff.glovebox.ui.components.ChooseVehicleDialog
 import io.cosgriff.glovebox.ui.components.ValueRow
 import io.cosgriff.glovebox.ui.components.SwitchRow
 import io.cosgriff.glovebox.ui.components.LabelledCard
@@ -69,7 +66,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.cosgriff.glovebox.data.db.VehicleDao
 import io.cosgriff.glovebox.data.settings.Settings
 import io.cosgriff.glovebox.data.settings.SettingsRepository
 import io.cosgriff.glovebox.data.settings.ThemeMode
@@ -86,25 +82,12 @@ import kotlinx.coroutines.launch
 import io.cosgriff.glovebox.data.db.CatalogRuleDao
 import javax.inject.Inject
 
-/** A vehicle whose schedule can be opened from Settings. */
-data class ScheduleOwner(val id: Long, val name: String)
-
 @HiltViewModel
-class SettingsViewModel @Inject constructor(private val repo: SettingsRepository, vehicles: VehicleDao, rules: CatalogRuleDao) : ViewModel() {
+class SettingsViewModel @Inject constructor(private val repo: SettingsRepository, rules: CatalogRuleDao) : ViewModel() {
     val settings = repo.settings.screenState(viewModelScope, Settings())
 
     /** How many category rules the user has kept; their row shows only while there are some. */
     val ruleCount = rules.observeAll().map { it.size }.screenState(viewModelScope, 0)
-
-    /** Vehicles in the garage; archived ones have no schedule to keep. */
-    val vehicles = vehicles.observeActive()
-        .map { list -> list.map { ScheduleOwner(it.id, it.shortName()) } }
-        .screenState(viewModelScope, emptyList())
-
-    /** The same vehicles as the chooser names them. */
-    val choices = vehicles.observeActive()
-        .map { list -> list.map { it.asChoice() } }
-        .screenState(viewModelScope, emptyList())
 
     fun setTheme(m: ThemeMode) = viewModelScope.launch { repo.setTheme(m) }
     fun setBiometric(on: Boolean) = viewModelScope.launch { repo.setBiometricLock(on) }
@@ -116,25 +99,21 @@ class SettingsViewModel @Inject constructor(private val repo: SettingsRepository
     fun setScannerDetails(on: Boolean) = viewModelScope.launch { repo.setScannerDetails(on) }
 }
 
-internal enum class Picking { TORQUE, RECALLS, SCHEDULE, DISTANCE }
+internal enum class Picking { TORQUE, RECALLS, DISTANCE }
 
-/** Design: 9 · Settings. */
+/** Design: 9 · Settings. Only what is global: one vehicle's things are reached from that vehicle (#605). */
 @Composable
 fun SettingsScreen(
     onOpenRules: () -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenBackup: () -> Unit,
-    onOpenImport: () -> Unit,
     onDeleteAll: () -> Unit,
     onOpenAbout: () -> Unit,
-    onOpenSchedule: (vehicleId: Long) -> Unit,
     onOpenCategoryRules: () -> Unit,
     vm: SettingsViewModel = hiltViewModel(),
 ) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val ruleCount by vm.ruleCount.collectAsStateWithLifecycle()
-    val vehicles by vm.vehicles.collectAsStateWithLifecycle()
-    val choices by vm.choices.collectAsStateWithLifecycle()
 
     // A screen lock can be set or removed in Android's settings while this screen is open.
     val context = LocalContext.current
@@ -176,22 +155,11 @@ fun SettingsScreen(
             onPick = vm::setRecallCadence,
             onDismiss = { picking = null },
         )
-        // Named in full, as the shortcut's chooser names them, so two of the same model can be told apart.
-        Picking.SCHEDULE -> ChooseVehicleDialog(
-            title = stringResource(R.string.details_schedule),
-            vehicles = choices,
-            onChoose = {
-                picking = null
-                onOpenSchedule(it)
-            },
-            onDismiss = { picking = null },
-            note = stringResource(R.string.settings_schedule_note),
-        )
         null -> Unit
     }
 
     SettingsContent(
-        s, vehicles, canLock, onOpenRules, onOpenNotifications, onOpenBackup, onOpenImport, onDeleteAll, onOpenAbout, onOpenSchedule,
+        s, canLock, onOpenRules, onOpenNotifications, onOpenBackup, onDeleteAll, onOpenAbout,
         onSetTheme = { vm.setTheme(it) }, onSetBiometric = { vm.setBiometric(it) }, onSetLockDelay = { vm.setLockDelay(it) },
         onSetHideInRecents = { vm.setHideInRecents(it) }, onSetScannerDetails = { vm.setScannerDetails(it) },
         onPick = { picking = it }, onExport = { exporting = it },
@@ -203,16 +171,13 @@ fun SettingsScreen(
 @Composable
 internal fun SettingsContent(
     s: Settings,
-    vehicles: List<ScheduleOwner>,
     /** The phone has a screen lock for the app to lock with. */
     canLock: Boolean,
     onOpenRules: () -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenBackup: () -> Unit,
-    onOpenImport: () -> Unit,
     onDeleteAll: () -> Unit,
     onOpenAbout: () -> Unit,
-    onOpenSchedule: (vehicleId: Long) -> Unit,
     onSetTheme: (ThemeMode) -> Unit,
     onSetBiometric: (Boolean) -> Unit,
     onSetLockDelay: (LockDelay) -> Unit,
@@ -340,12 +305,6 @@ internal fun SettingsContent(
 
             LabelledCard(stringResource(R.string.settings_maintenance)) {
                 ValueRow(stringResource(R.string.settings_reminder_rule), s.defaultRule.ruleLabel(), onClick = onOpenRules)
-                schedulesText(vehicles.map { it.name })?.let { value ->
-                    Divider()
-                    ValueRow(stringResource(R.string.details_schedule), value) {
-                        vehicles.singleOrNull()?.let { onOpenSchedule(it.id) } ?: run { onPick(Picking.SCHEDULE) }
-                    }
-                }
                 Divider()
                 ValueRow(stringResource(R.string.details_units), s.distanceUnit.titleWord) { onPick(Picking.DISTANCE) }
                 Divider()
@@ -395,24 +354,6 @@ internal fun SettingsContent(
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             ExportButton(stringResource(R.string.export_pdf), stringResource(R.string.export_pdf_note), Modifier.weight(1f)) { onExport(ExportFormat.PDF) }
                             ExportButton(stringResource(R.string.export_markdown), stringResource(R.string.export_markdown_note), Modifier.weight(1f)) { onExport(ExportFormat.MARKDOWN) }
-                        }
-                    }
-                    // Needs a vehicle to import into; with none there is nowhere for it to lead.
-                    if (vehicles.isNotEmpty()) {
-                        Divider()
-                        Column(
-                            Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.Button, onClick = onOpenImport).padding(vertical = 10.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(stringResource(R.string.settings_import), style = MaterialTheme.typography.bodyLarge)
-                                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(20.dp))
-                            }
-                            Text(
-                                stringResource(R.string.settings_import_note),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = scheme.onSurfaceVariant,
-                            )
                         }
                     }
                     if (rules > 0) {

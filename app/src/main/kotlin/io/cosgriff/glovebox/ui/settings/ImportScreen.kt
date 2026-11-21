@@ -45,7 +45,10 @@ import io.cosgriff.glovebox.ui.theme.PlexMono
 
 private const val README = "https://github.com/mcosgriff/glovebox/blob/main/docs/import/README.md"
 
-/** Settings → Import, and the Torque & fastener specs page's import. The format, and what an import may and may not change, are in `docs/import/README.md`. */
+/**
+ * One vehicle's import, opened from that vehicle (#605): its details, its card on Archived vehicles, or its Torque &
+ * fastener specs page. The format, and what an import may and may not change, are in `docs/import/README.md`.
+ */
 @Composable
 fun ImportScreen(
     onBack: () -> Unit,
@@ -58,17 +61,15 @@ fun ImportScreen(
     onOpenHistory: (vehicleId: Long, archived: Boolean) -> Unit,
     vm: ImportViewModel = hiltViewModel(),
 ) {
-    val vehicles = vm.vehicles.collectAsStateWithLifecycle().value ?: return // first frame while loading
-    val vehicleId by vm.vehicleId.collectAsStateWithLifecycle()
+    val vehicle = vm.vehicle.collectAsStateWithLifecycle().value ?: return // first frame while loading
     val picked by vm.picked.collectAsStateWithLifecycle()
     val problem by vm.problem.collectAsStateWithLifecycle()
     val preview by vm.preview.collectAsStateWithLifecycle()
     val result by vm.result.collectAsStateWithLifecycle()
     ImportContent(
-        vehicles, vehicleId, vm.vehicleFixed, vm.torqueOnly, picked?.name, picked?.pdf != null, problem, preview, result,
+        vehicle, vm.torqueOnly, picked?.name, picked?.pdf != null, problem, preview, result,
         onBack = onBack,
         onPick = vm::pick,
-        onChooseVehicle = vm::chooseVehicle,
         onInclude = vm::include,
         onTickDone = vm::tickDone,
         onImport = { ready, mode, stop, keep -> vm.import(ready, mode, stop, keep) },
@@ -86,10 +87,8 @@ fun ImportScreen(
 /** Import as given, with no ViewModel: what [ImportScreen] shows, and what the screenshot tests draw. */
 @Composable
 internal fun ImportContent(
-    vehicles: List<VehicleEntity>,
-    vehicleId: Long?,
-    /** Opened from one vehicle's "Import service history": that vehicle, and no choice of another. */
-    vehicleFixed: Boolean,
+    /** The vehicle it was opened from, and the only one it goes into. */
+    vehicle: VehicleEntity,
     /** Opened from the Torque & fastener specs page, which is the only way torque specs come in (#604). */
     torqueOnly: Boolean,
     /** The name of the file picked; null before one is. */
@@ -101,7 +100,6 @@ internal fun ImportContent(
     result: ImportResult?,
     onBack: () -> Unit,
     onPick: () -> Unit,
-    onChooseVehicle: (Long) -> Unit,
     onInclude: (Pair<LocalDate, Int>, Boolean) -> Unit,
     /** A shop recommendation offered as done by the import ticked or unticked (#593). */
     onTickDone: (id: Long, yes: Boolean) -> Unit = { _, _ -> },
@@ -133,7 +131,7 @@ internal fun ImportContent(
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        ScreenHeader(stringResource(if (torqueOnly) R.string.import_torque_title else R.string.settings_import), onBack)
+        ScreenHeader(stringResource(if (torqueOnly) R.string.import_torque_title else R.string.import_title), onBack)
 
         Column(
             Modifier.padding(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
@@ -147,11 +145,6 @@ internal fun ImportContent(
                 TextButton(onClick = { uriHandler.openUri(README) }, modifier = Modifier.heightIn(min = 48.dp), contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
                     Text(stringResource(R.string.import_how_to))
                 }
-            }
-
-            if (vehicles.isEmpty()) {
-                Text(stringResource(R.string.import_no_vehicle), color = scheme.onSurfaceVariant)
-                return@Column
             }
 
             result?.let { r ->
@@ -184,29 +177,9 @@ internal fun ImportContent(
                 return@Column
             }
 
-            val fixed = vehicles.firstOrNull { it.id == vehicleId }?.takeIf { vehicleFixed }
-            if (fixed != null) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SectionLabel(stringResource(R.string.import_into))
-                    Text(fixed.shortName(), style = MaterialTheme.typography.titleMedium)
-                }
-            } else if (vehicles.size > 1) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SectionLabel(stringResource(R.string.import_into))
-                    RowsCard {
-                        Column(Modifier.selectableGroup()) {
-                            vehicles.forEachIndexed { i, v ->
-                                if (i > 0) HorizontalDivider(color = scheme.outlineVariant)
-                                Choice(
-                                    title = v.shortName(),
-                                    detail = listOfNotNull(stringResource(R.string.import_sold).takeIf { v.archivedOn != null }, v.trim, v.engine).joinToString(" · ").ifEmpty { null },
-                                    selected = v.id == vehicleId,
-                                    onClick = { onChooseVehicle(v.id) },
-                                )
-                            }
-                        }
-                    }
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionLabel(stringResource(R.string.import_into))
+                Text(vehicle.shortName(), style = MaterialTheme.typography.titleMedium)
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -227,7 +200,6 @@ internal fun ImportContent(
             when (val p = preview) {
                 null -> Unit
                 is ImportPreview.Invalid -> ErrorsCard(p.file)
-                ImportPreview.NeedsVehicle -> Text(stringResource(R.string.import_needs_vehicle), color = scheme.onSurface)
                 is ImportPreview.Refused -> Text(p.why, color = scheme.onSurface)
                 is ImportPreview.Ready -> {
                     val view = p.view

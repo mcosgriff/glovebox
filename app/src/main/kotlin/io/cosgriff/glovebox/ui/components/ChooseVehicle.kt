@@ -33,22 +33,12 @@ fun VehicleEntity.asChoice() = VehicleChoice(id, VehicleText.title(year, make, m
  */
 @Composable
 internal fun ChooseVehicleDialog(task: ShortcutTask, vehicles: List<VehicleChoice>, onChoose: (Long) -> Unit, onDismiss: () -> Unit) {
-    ChooseVehicleDialog(
-        stringResource(
-            when (task) {
-                ShortcutTask.LOG_SERVICE -> R.string.choose_vehicle_log
-                ShortcutTask.UPDATE_MILEAGE -> R.string.choose_vehicle_mileage
-            },
-        ),
-        vehicles,
-        onChoose,
-        onDismiss,
+    val title = stringResource(
+        when (task) {
+            ShortcutTask.LOG_SERVICE -> R.string.choose_vehicle_log
+            ShortcutTask.UPDATE_MILEAGE -> R.string.choose_vehicle_mileage
+        },
     )
-}
-
-/** Which vehicle, named in full with the nickname under it, as the shortcut asks; [note] under the list. */
-@Composable
-internal fun ChooseVehicleDialog(title: String, vehicles: List<VehicleChoice>, onChoose: (Long) -> Unit, onDismiss: () -> Unit, note: String? = null) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -67,7 +57,6 @@ internal fun ChooseVehicleDialog(title: String, vehicles: List<VehicleChoice>, o
                         }
                     }
                 }
-                note?.let { Text(it, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },

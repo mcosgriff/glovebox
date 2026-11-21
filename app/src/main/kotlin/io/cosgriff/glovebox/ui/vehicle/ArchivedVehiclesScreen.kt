@@ -91,6 +91,8 @@ class ArchivedVehiclesViewModel @Inject constructor(
 fun ArchivedVehiclesScreen(
     onBack: () -> Unit,
     onViewHistory: (vehicleId: Long) -> Unit,
+    /** A sold vehicle's import: service history only (#605). */
+    onImport: (vehicleId: Long) -> Unit,
     onDelete: (vehicleId: Long) -> Unit,
     /** Shows a message with one action on the app's snackbar. */
     onMessage: (message: String, actionLabel: String, onAction: () -> Unit) -> Unit,
@@ -100,7 +102,28 @@ fun ArchivedVehiclesScreen(
     var exporting by rememberSaveable { mutableStateOf<Long?>(null) }
     exporting?.let { id -> ExportSheet(vehicleId = id, onDismiss = { exporting = null }) }
     val res = LocalResources.current
+    ArchivedVehiclesContent(
+        archived,
+        onBack = onBack,
+        onViewHistory = onViewHistory,
+        onImport = onImport,
+        onExport = { exporting = it },
+        onMoveBack = { v -> vm.moveBack(v) { undo -> onMessage(res.getString(R.string.archived_moved_back, v.nicknameOrModel()), res.getString(R.string.undo), undo) } },
+        onDelete = onDelete,
+    )
+}
 
+/** Archived vehicles as given, with no ViewModel: what [ArchivedVehiclesScreen] shows, and what the screenshot tests draw. */
+@Composable
+internal fun ArchivedVehiclesContent(
+    archived: List<ArchivedVehicle>,
+    onBack: () -> Unit,
+    onViewHistory: (vehicleId: Long) -> Unit,
+    onImport: (vehicleId: Long) -> Unit,
+    onExport: (vehicleId: Long) -> Unit,
+    onMoveBack: (VehicleEntity) -> Unit,
+    onDelete: (vehicleId: Long) -> Unit,
+) {
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 24.dp),
@@ -118,12 +141,12 @@ fun ArchivedVehiclesScreen(
             )
         }
         items(archived, key = { it.vehicle.id }) { a ->
-            val name = a.vehicle.nicknameOrModel()
             ArchivedCard(
                 a,
                 onViewHistory = { onViewHistory(a.vehicle.id) },
-                onExport = { exporting = a.vehicle.id },
-                onMoveBack = { vm.moveBack(a.vehicle) { undo -> onMessage(res.getString(R.string.archived_moved_back, name), res.getString(R.string.undo), undo) } },
+                onImport = { onImport(a.vehicle.id) },
+                onExport = { onExport(a.vehicle.id) },
+                onMoveBack = { onMoveBack(a.vehicle) },
                 onDelete = { onDelete(a.vehicle.id) },
                 modifier = Modifier.padding(horizontal = 20.dp),
             )
@@ -135,6 +158,7 @@ fun ArchivedVehiclesScreen(
 private fun ArchivedCard(
     a: ArchivedVehicle,
     onViewHistory: () -> Unit,
+    onImport: () -> Unit,
     onExport: () -> Unit,
     onMoveBack: () -> Unit,
     onDelete: () -> Unit,
@@ -176,11 +200,17 @@ private fun ArchivedCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = statusColors().soon,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(stringResource(R.string.archived_view_history) to onViewHistory, stringResource(R.string.export) to onExport).forEach { (label, action) ->
-                    InkOutlinedButton(onClick = action, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                        Text(label)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(stringResource(R.string.archived_view_history) to onViewHistory, stringResource(R.string.export) to onExport).forEach { (label, action) ->
+                        InkOutlinedButton(onClick = action, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                            Text(label)
+                        }
                     }
+                }
+                // Settings has no import (#605): a sold vehicle's service history comes in from here.
+                InkOutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.details_import))
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

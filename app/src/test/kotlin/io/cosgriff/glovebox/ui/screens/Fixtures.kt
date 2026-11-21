@@ -113,8 +113,8 @@ import io.cosgriff.glovebox.ui.schedule.label
 import io.cosgriff.glovebox.ui.service.label
 import io.cosgriff.glovebox.ui.service.text
 import io.cosgriff.glovebox.ui.service.whatItTakes
-import io.cosgriff.glovebox.ui.settings.ScheduleOwner
 import io.cosgriff.glovebox.ui.torque.TorqueSpecsState
+import io.cosgriff.glovebox.ui.vehicle.ArchivedVehicle
 import io.cosgriff.glovebox.ui.vehicle.MileageReadingsState
 import io.cosgriff.glovebox.ui.vehicle.VehicleDetails
 import io.cosgriff.glovebox.ui.vehicle.VehicleHome
@@ -588,7 +588,9 @@ object Fixtures {
     }
 
     val settings = Settings()
-    val settingsVehicles = listOf(ScheduleOwner(1, "2019 Blue truck"), ScheduleOwner(2, "2013 Hatch"))
+
+    /** The hatch, sold, with its history kept (board Archived). */
+    val archived = listOf(ArchivedVehicle(hatch.copy(archivedOn = TODAY.minusMonths(2)), finalOdometer = 128_400, records = 14, photos = 9))
 
     val torque = TorqueSpecsState(
         vehicle = truck,

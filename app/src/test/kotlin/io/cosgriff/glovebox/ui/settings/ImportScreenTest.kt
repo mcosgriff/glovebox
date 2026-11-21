@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
 import java.io.File
 import java.time.LocalDate
 
-/** Settings → Import as the user goes through it: pick, read the preview, choose, confirm, and where it leads. */
+/** A vehicle's import as the user goes through it: pick, read the preview, choose, confirm, and where it leads. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = ScreenshotApp::class, qualifiers = PHONE, sdk = [35])
 class ImportScreenTest {
@@ -42,7 +42,7 @@ class ImportScreenTest {
     }
 
 
-    private fun vm(route: ImportRoute = ImportRoute()) = ImportViewModel(
+    private fun vm(route: ImportRoute) = ImportViewModel(
         g.db.vehicles(), g.settings, g.db.torque(), g.torqueWriter, g.db.schedule(), g.scheduleItems,
             VehicleLogs(g.db.vehicles(), g.db.schedule(), g.db.service(), g.db.odometer(), g.settings), g.db.milestones(), g.milestoneWriter,
         g.db.catalogRules(), g.db.recommendations(), g.actions, picker, g.documents, routeHandle(route),
@@ -114,25 +114,22 @@ class ImportScreenTest {
     }
 
     @Test
-    fun `several vehicles are offered to choose from, a sold one marked sold`() {
-        runBlocking {
+    fun `a sold vehicle's import names it, offers no other, and takes only service history`() {
+        val sold = runBlocking {
             g.vehicle(model = "4Runner")
-            val sold = g.vehicle(make = "Volkswagen", model = "GTI")
-            g.db.vehicles().setArchived(sold, LocalDate.of(2025, 1, 1))
+            g.vehicle(make = "Volkswagen", model = "GTI").also { g.db.vehicles().setArchived(it, LocalDate.of(2025, 1, 1)) }
         }
-        val screenVm = vm()
+        val screenVm = vm(ImportRoute(sold))
         compose.show { ImportScreen(onBack = {}, onOpenTorqueSpecs = {}, onOpenSchedule = {}, onEnterLastDone = {}, onOpenMilestones = {}, onOpenHistory = { _, _ -> }, vm = screenVm) }
-        compose.waitForText(text(R.string.import_sold))
+        compose.waitForText("GTI", substring = true)
+        compose.onNodeWithText("4Runner", substring = true).assertDoesNotExist()
         pick("interval-schedule.json")
-        compose.waitForText(text(R.string.import_needs_vehicle))
-        compose.onNodeWithText("GTI", substring = true).performClick()
         compose.waitForText(text(R.string.import_sold_only_history))
     }
 
     private fun content(
         preview: ImportPreview? = null,
         result: ImportResult? = null,
-        vehicles: Int = 1,
         pickedName: String? = "file.json",
         pickedPdf: Boolean = false,
         problem: String? = null,
@@ -142,11 +139,11 @@ class ImportScreenTest {
         onMilestones: (Long) -> Unit = {},
         onPick: () -> Unit = {},
     ) {
-        val list = (1..vehicles).map { io.cosgriff.glovebox.data.db.VehicleEntity(id = it.toLong(), vin = null, year = 2019, make = "Toyota", model = "Model $it", createdOn = LocalDate.of(2023, 1, 1)) }
+        val vehicle = io.cosgriff.glovebox.data.db.VehicleEntity(id = 1, vin = null, year = 2019, make = "Toyota", model = "Model 1", createdOn = LocalDate.of(2023, 1, 1))
         compose.show {
             ImportContent(
-                list, list.firstOrNull()?.id, vehicleFixed = false, torqueOnly = false, pickedName = pickedName, pickedPdf = pickedPdf, problem = problem, preview = preview, result = result,
-                onBack = {}, onPick = onPick, onChooseVehicle = {}, onInclude = { _, _ -> }, onImport = onImport,
+                vehicle, torqueOnly = false, pickedName = pickedName, pickedPdf = pickedPdf, problem = problem, preview = preview, result = result,
+                onBack = {}, onPick = onPick, onInclude = { _, _ -> }, onImport = onImport,
                 onOpenTorqueSpecs = {}, onOpenSchedule = onSchedule, onEnterLastDone = onLastDone, onOpenMilestones = onMilestones, onOpenHistory = { _, _ -> },
             )
         }
@@ -156,12 +153,6 @@ class ImportScreenTest {
         kind = kind, noun = PlanNoun.ITEM, vehicleId = 7, vehicleName = "2019 4Runner", archived = false,
         added = added, filled = 1, replaced = 0, unchanged = 3, stopped = stopped, note = "A note about the file.", keptCopy = keptCopy,
     )
-
-    @Test
-    fun `with no vehicle there is nothing to import into`() {
-        content(vehicles = 0)
-        compose.onNodeWithText(text(R.string.import_no_vehicle)).assertIsDisplayed()
-    }
 
     @Test
     fun `a schedule import offers to enter when its new items were last done, and the schedule`() {
@@ -289,9 +280,9 @@ class ImportScreenTest {
         ) { _, _ -> }
         compose.show {
             ImportContent(
-                emptyList<io.cosgriff.glovebox.data.db.VehicleEntity>().plus(io.cosgriff.glovebox.data.db.VehicleEntity(id = 1, vin = null, year = 2019, make = "Toyota", model = "4Runner", createdOn = LocalDate.of(2023, 1, 1))),
-                1L, vehicleFixed = false, torqueOnly = false, pickedName = "report.pdf", pickedPdf = true, problem = null, preview = ready, result = null,
-                onBack = {}, onPick = {}, onChooseVehicle = {}, onInclude = { _, yes -> included = yes }, onImport = { _, mode, stop, keep -> imported = Triple(mode, stop, keep) },
+                io.cosgriff.glovebox.data.db.VehicleEntity(id = 1, vin = null, year = 2019, make = "Toyota", model = "4Runner", createdOn = LocalDate.of(2023, 1, 1)),
+                torqueOnly = false, pickedName = "report.pdf", pickedPdf = true, problem = null, preview = ready, result = null,
+                onBack = {}, onPick = {}, onInclude = { _, yes -> included = yes }, onImport = { _, mode, stop, keep -> imported = Triple(mode, stop, keep) },
                 onOpenTorqueSpecs = {}, onOpenSchedule = {}, onEnterLastDone = {}, onOpenMilestones = {}, onOpenHistory = { _, _ -> },
             )
         }

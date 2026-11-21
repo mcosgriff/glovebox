@@ -115,13 +115,11 @@ data class PlanView(
     fun count(n: Int): String = noun.count(n)
 }
 
-/** What the chosen file comes to for the chosen vehicle. */
+/** What the chosen file comes to for the vehicle. */
 sealed interface ImportPreview {
     data class Invalid(val file: ImportFile.Invalid) : ImportPreview
-    /** A good file, but there are several vehicles and none has been chosen. */
-    data object NeedsVehicle : ImportPreview
 
-    /** A good file that can't go into the chosen vehicle; [why] says so. */
+    /** A good file that can't go into the vehicle; [why] says so. */
     data class Refused(val why: String) : ImportPreview
 
     /** [write] saves it in one transaction; `stopDoubles` also stops tracking [PlanView.doubles]. */
@@ -166,18 +164,19 @@ class ImportViewModel @Inject constructor(
     private val documents: DocumentStore,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
-    /** The garage, then sold vehicles: those can still take service history. */
-    val vehicles: StateFlow<List<VehicleEntity>?> = combine(vehicles.observeActive(), vehicles.observeArchived()) { active, sold -> active + sold }
-        .screenState(viewModelScope, null)
+    private val route = savedStateHandle.route<ImportRoute>()
+
+    /**
+     * Every import goes into the one vehicle it was opened from (#605): Vehicle details, a sold vehicle's card on
+     * Archived vehicles, or the Torque & fastener specs page. A sold one still takes service history.
+     */
+    val vehicleId: Long = route.vehicleId
+
+    /** Null while it loads, and once it is gone. */
+    val vehicle: StateFlow<VehicleEntity?> = vehicles.observe(vehicleId).screenState(viewModelScope, null)
 
     val picked: StateFlow<PickedImport?> = picker.picked
     val problem: StateFlow<String?> = picker.problem
-
-    private val route = savedStateHandle.route<ImportRoute>()
-    private val chosenVehicle = MutableStateFlow(route.vehicleId)
-
-    /** Opened from a vehicle (Vehicle details), so there is nothing to choose. */
-    val vehicleFixed: Boolean = route.vehicleId != null
 
     /** Opened from the Torque & fastener specs page: torque specs only, and only from there (#604). */
     val torqueOnly: Boolean = route.torqueOnly
@@ -188,19 +187,14 @@ class ImportViewModel @Inject constructor(
     /** Shop recommendations offered as done ([PlanView.done]) the user unticked, by id: they stay open (#593). */
     private val unticked = MutableStateFlow<Set<Long>>(emptySet())
 
-    /** The vehicle to import into: the one chosen, or the only one there is. */
-    val vehicleId: StateFlow<Long?> = combine(this.vehicles, chosenVehicle) { list, chosen ->
-        chosen?.takeIf { id -> list.orEmpty().any { it.id == id } } ?: list?.singleOrNull()?.id
-    }.screenState(viewModelScope, null)
-
     private val parsed = picker.picked.mapLatest { p -> p?.let { it.file ?: withContext(Dispatchers.Default) { ImportFormat.parse(it.text) } } }
 
     private val _result = MutableStateFlow<ImportResult?>(null)
     val result: StateFlow<ImportResult?> = _result.asStateFlow()
 
-    /** Null with no file picked. Worked out afresh for each file and vehicle; nothing is written by it. */
-    val preview: StateFlow<ImportPreview?> = combine(parsed, vehicleId, this.vehicles, settings.settings, combine(included, unticked, ::Pair)) { file, id, list, s, (keep, notDone) ->
-        Inputs(file, list.orEmpty().firstOrNull { it.id == id }, s, keep, notDone)
+    /** Null with no file picked, or no vehicle. Worked out afresh for each file; nothing is written by it. */
+    val preview: StateFlow<ImportPreview?> = combine(parsed, vehicle, settings.settings, combine(included, unticked, ::Pair)) { file, vehicle, s, (keep, notDone) ->
+        Inputs(file, vehicle, s, keep, notDone)
     }.mapLatest { (file, vehicle, s, keep, notDone) ->
         when (file) {
             null -> null
@@ -209,7 +203,7 @@ class ImportViewModel @Inject constructor(
                 // Torque specs belong to their own page; every other kind to this one.
                 torqueOnly && file !is ImportFile.TorqueSpecs -> ImportPreview.Refused(AppText.res.getString(R.string.import_torque_only))
                 !torqueOnly && file is ImportFile.TorqueSpecs -> ImportPreview.Refused(AppText.res.getString(R.string.import_torque_elsewhere))
-                vehicle == null -> ImportPreview.NeedsVehicle
+                vehicle == null -> null
                 file is ImportFile.ServiceHistory -> historyPreview(vehicle, file, keep, notDone)
                 // A sold vehicle gets no reminders and isn't being worked on.
                 vehicle.archivedOn != null -> ImportPreview.Refused(AppText.res.getString(R.string.import_sold_only_history))
@@ -223,10 +217,6 @@ class ImportViewModel @Inject constructor(
 
     /** Points the History tab at [vehicleId] before the user is sent there. */
     fun showHistory(vehicleId: Long) = actions.showIn(vehicleId)
-
-    fun chooseVehicle(id: Long) {
-        chosenVehicle.value = id
-    }
 
     fun include(key: Pair<LocalDate, Int>, yes: Boolean) {
         included.value = if (yes) included.value + key else included.value - key
@@ -249,12 +239,11 @@ class ImportViewModel @Inject constructor(
         // Read first: a finished import lets go of the picked file.
         val report = picker.picked.value?.takeIf { keepCopy }
         val pdf = report?.pdf
-        val id = vehicleId.value
         preview.write(mode, stopDoubles)
-        if (pdf != null && id != null) {
+        if (pdf != null) {
             val kept = try {
                 val name = VehicleDocuments.nameFromFile(report.name) ?: DocumentType.REPORT.label
-                documents.addPdf(id, pdf, DocumentType.REPORT, name, null, LocalDate.now())
+                documents.addPdf(vehicleId, pdf, DocumentType.REPORT, name, null, LocalDate.now())
                 true
             } catch (_: Exception) {
                 false
@@ -264,7 +253,7 @@ class ImportViewModel @Inject constructor(
     }
 
     private fun finish(view: PlanView, vehicleId: Long, mode: ImportMode, stopped: Int = 0) {
-        val vehicle = vehicles.value?.firstOrNull { it.id == vehicleId }
+        val vehicle = this.vehicle.value
         val replaced = if (mode == ImportMode.REPLACE_MATCHING) view.differs.size else 0
         _result.value = ImportResult(
             kind = view.kind,
@@ -352,10 +341,10 @@ class ImportViewModel @Inject constructor(
         return AppText.res.getQuantityString(R.plurals.import_guesses, guesses.size, guesses.size.asNumber(), list)
     }
 
-    private suspend fun historyPreview(vehicle: VehicleEntity, file: ImportFile.ServiceHistory, keep: Set<Pair<LocalDate, Int>>, notDone: Set<Long>): ImportPreview {
+    private suspend fun historyPreview(vehicle: VehicleEntity, file: ImportFile.ServiceHistory, keep: Set<Pair<LocalDate, Int>>, notDone: Set<Long>): ImportPreview? {
         val unit = vehicle.unit
-        // Gone since it was chosen: as good as none chosen.
-        val log = logs.load(vehicle.id) ?: return ImportPreview.NeedsVehicle
+        // Gone since it was opened: nothing to import into.
+        val log = logs.load(vehicle.id) ?: return null
         val planned = HistoryImportPlanner.plan(
             file, log, catalogRules.all().map { it.toRule() }, recommendations.all(vehicle.id).map { it.toModel() },
             // A Carfax report is the PDF: there the owner's rules win over the wording Glovebox recognised.
