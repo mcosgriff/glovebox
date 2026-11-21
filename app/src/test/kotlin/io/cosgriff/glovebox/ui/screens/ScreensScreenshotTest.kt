@@ -363,9 +363,13 @@ class ScreensScreenshotTest(private val shade: Shade) {
         )
     }
 
-    /** Well down a long history: the filters have scrolled away and the Top button is there to bring them back. */
+    /**
+     * Well down a long history: the filters have scrolled away and the Top button is there to bring them back.
+     * One step in 255 is allowed: the translucent Top button's shadow blends one step apart on a Mac and on
+     * CI's Linux (#641).
+     */
     @Test
-    fun historyTop() = compose.shoot("history_top", shade) {
+    fun historyTop() = compose.shoot("history_top", shade, withinOneStep = true) {
         HistoryContent(
             Fixtures.longHistory, chosenFilter = null, order = HistoryOrder(), fresh = null, archived = false, today = Fixtures.TODAY,
             onOpenRecord = {}, onBack = null, onExport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},

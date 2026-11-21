@@ -69,7 +69,8 @@ The one exception is `GradleDependency` (a newer library version): only the week
   in light and dark from made-up `Fixtures` and compares them with `app/src/test/screenshots/`, so `build` fails
   on any change. After a change meant to alter a screen, run `./gradlew :app:recordRoborazziDebug`, look at every
   image it changed, and commit them. A screen (`shoot`) must match exactly; a sheet or dialog (`shootScreen`) may
-  be one step in 255 out, since a Mac and CI's Linux blend translucent windows differently. **A screen is tested
+  be one step in 255 out, since a Mac and CI's Linux blend translucent windows differently, and so may a screen
+  with a translucent element (`shoot(…, withinOneStep = true)`, only `history_top`). **A screen is tested
   through its `…Content` composable** (plain state and callbacks); the `…Screen` around it reads the ViewModel and
   holds sheets and dialogs. Keep new screens that way and add them to `ScreensScreenshotTest`. A `…Content` that
   needs today takes it as a parameter (`Fixtures.TODAY`), never `LocalDate.now()`. Fixtures are made up: VINs
