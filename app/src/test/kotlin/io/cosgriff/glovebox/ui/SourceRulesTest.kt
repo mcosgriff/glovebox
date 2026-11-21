@@ -57,6 +57,10 @@ class SourceRulesTest {
         ),
         wholeRow,
         Rule(
+            "CameraX's own tap-to-focus awaits with Guava, which is left out of the APK (#637): focus with CameraFeed's tap",
+            Regex("""\bisTapToFocusEnabled\b"""), app,
+        ),
+        Rule(
             "Composables use stringResource, never LocalContext.current.getString",
             Regex("""\bLocalContext\.current\.getString\b"""), app,
         ),

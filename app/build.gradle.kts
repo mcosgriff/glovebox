@@ -193,9 +193,18 @@ dependencies {
     implementation(libs.compose.material.icons)
     debugImplementation(libs.compose.ui.tooling)
 
+    // CameraX 1.7 (#637) runs camera2 on camera2-pipe, which brings only androidx, Kotlin and Dagger (already here
+    // for Hilt). camera-compose asks for full Guava and kotlinx-coroutines-guava, but uses them in one place: to
+    // await its own tap-to-focus, which is off unless isTapToFocusEnabled is passed (the app focuses with its own
+    // tap; SourceRulesTest keeps it so). Every other CameraX class needs only the ListenableFuture interface, which
+    // Guava's listenablefuture 1.0 holds, as on 1.6. Left out, nothing of Guava reaches the APK and R8 needs no rule
+    // for its missing j2objc annotation. Check the camera AARs' bytecode for com/google/common again on an upgrade.
     implementation(libs.camerax.camera2)
     implementation(libs.camerax.lifecycle)
-    implementation(libs.camerax.compose)
+    implementation(libs.camerax.compose) {
+        exclude(group = "com.google.guava", module = "guava")
+        exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-guava")
+    }
     // Documents open in the app (#224). Its OCR add-on (pdf-ocr-play-services) is never on the classpath.
     implementation(libs.androidx.pdf.compose)
     implementation(libs.androidx.pdf.document.service)
