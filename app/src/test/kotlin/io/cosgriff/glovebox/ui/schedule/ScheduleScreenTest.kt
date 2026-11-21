@@ -16,6 +16,7 @@ import io.cosgriff.glovebox.R
 import io.cosgriff.glovebox.data.db.ScheduleItemEntity
 import io.cosgriff.glovebox.data.db.VehicleEntity
 import io.cosgriff.glovebox.domain.DistanceUnit
+import io.cosgriff.glovebox.domain.DrivingUse
 import io.cosgriff.glovebox.domain.ScheduleTemplates
 import io.cosgriff.glovebox.ui.ScheduleRoute
 import io.cosgriff.glovebox.ui.service.symbolWord
@@ -146,9 +147,12 @@ class ScheduleScreenTest {
 
         compose.onNodeWithText(text(R.string.use_severe)).performScrollTo().performClick()
         compose.until { world.items(id).filter { it.severeMiles != null || it.severeMonths != null }.all { it.useSevere } }
+        // The screen hears of each write from Room a moment after it is made: wait for it to show both.
+        compose.until { vm.state.value?.let { s -> s.use == DrivingUse.SEVERE && s.items.any { !it.tracked } } == true }
         // Some on severe and one not would read as mixed; here everything with a severe interval is on it.
         compose.onNodeWithText(text(R.string.schedule_mixed)).assertDoesNotExist()
 
+        compose.waitFor(text(R.string.select_all))
         compose.onNodeWithText(text(R.string.select_all)).performScrollTo().performClick()
         compose.until { world.items(id).all { it.tracked } }
         compose.waitFor(text(R.string.clear_all))

@@ -163,8 +163,10 @@ class RestoreViewModel @Inject constructor(private val picker: RestorePicker, pr
         error = null
         viewModelScope.launch {
             try {
-                summary = restorer.inspect(backup.file, password.text.toString().toCharArray())
+                val opened = restorer.inspect(backup.file, password.text.toString().toCharArray())
+                // Shown together: the sheet offers Restore or Replace only once it knows which.
                 replaces = restorer.hasData()
+                summary = opened
             } catch (e: BackupException) {
                 error = e.message()
             } catch (_: IOException) {

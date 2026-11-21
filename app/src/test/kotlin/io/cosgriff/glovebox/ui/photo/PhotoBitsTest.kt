@@ -1,5 +1,6 @@
 package io.cosgriff.glovebox.ui.photo
 
+import io.cosgriff.glovebox.ui.garage.TIMEOUT
 import io.cosgriff.glovebox.ui.components.ZoomableImage
 import android.Manifest
 import android.app.Application
@@ -66,7 +67,7 @@ class PhotoBitsTest {
         var opened = 0
         var removed = 0
         compose.setContent { PhotoThumb(name, "photo 1", Modifier.size(96.dp), onClick = { opened++ }, onRemove = { removed++ }, loader = loader) }
-        compose.waitUntil(5_000) { compose.onAllNodes(hasContentDescription("photo 1")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(TIMEOUT) { compose.onAllNodes(hasContentDescription("photo 1")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription("photo 1").performClick()
         assertEquals(1, opened)
         compose.onNodeWithContentDescription(string(R.string.photo_remove, "photo 1")).performClick()
@@ -77,7 +78,7 @@ class PhotoBitsTest {
     fun `a tile without actions offers none`() = runBlocking<Unit> {
         val name = t.realPhoto()
         compose.setContent { PhotoThumb(name, "photo 1", Modifier.size(96.dp), loader = loader) }
-        compose.waitUntil(5_000) { compose.onAllNodes(hasContentDescription("photo 1")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(TIMEOUT) { compose.onAllNodes(hasContentDescription("photo 1")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription(string(R.string.photo_remove, "photo 1")).assertDoesNotExist()
     }
 

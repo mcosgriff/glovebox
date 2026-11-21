@@ -44,7 +44,7 @@ class DocumentViewerScreenTest {
         compose.setContent { GloveboxTheme { DocumentViewerScreen(onClose = { closed++ }, vm = vm) } }
     }
 
-    private fun shown(text: String) = compose.awaitThat { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+    private fun shown(text: String) = compose.awaitText(text)
 
     @Test
     fun `a PDF that can't be read says so and offers another app, which can't read it either`() {

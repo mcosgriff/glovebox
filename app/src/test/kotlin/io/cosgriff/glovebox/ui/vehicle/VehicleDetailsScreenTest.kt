@@ -477,7 +477,8 @@ class VehicleDetailsScreenTest {
         photo.click()
         text(R.string.details_remove_photo).click()
         compose.awaitThat { g.db.vehicles().byId(id)?.photoFile == null }
-        text(R.string.details_add_photo, "V70").assertExists()
+        // The column is cleared before the screen hears of it from Room: wait for the screen too.
+        compose.awaitText(g.string(R.string.details_add_photo, "V70"))
     }
 
     @Test

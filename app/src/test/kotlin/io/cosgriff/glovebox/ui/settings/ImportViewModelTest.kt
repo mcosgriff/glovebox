@@ -47,12 +47,15 @@ class ImportViewModelTest {
     @Before fun reset() = runBlocking { g.resetSettings() }
 
 
-    /** Opened from the garage's one vehicle, as its details open it, unless [route] says otherwise. */
-    private fun vm(route: ImportRoute = ImportRoute(runBlocking { g.db.vehicles().all() }.single().id)) = ImportViewModel(
+    /**
+     * Opened from the garage's one vehicle, as its details open it, unless [route] says otherwise. Cleared by [main]
+     * before Main is put back, so nothing it started outlives the test.
+     */
+    private fun vm(route: ImportRoute = ImportRoute(runBlocking { g.db.vehicles().all() }.single().id)) = main.keep(ImportViewModel(
         g.db.vehicles(), g.settings, g.db.torque(), g.torqueWriter, g.db.schedule(), g.scheduleItems,
             VehicleLogs(g.db.vehicles(), g.db.schedule(), g.db.service(), g.db.odometer(), g.settings), g.db.milestones(), g.milestoneWriter,
         g.db.catalogRules(), g.db.recommendations(), g.actions, picker, g.documents, routeHandle(route),
-    )
+    ))
 
     private fun example(name: String) = File("../docs/import/examples/$name").readText()
 

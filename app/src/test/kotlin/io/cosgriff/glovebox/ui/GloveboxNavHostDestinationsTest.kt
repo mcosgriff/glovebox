@@ -1,5 +1,6 @@
 package io.cosgriff.glovebox.ui
 
+import io.cosgriff.glovebox.ui.garage.TIMEOUT
 import android.content.Intent
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -53,7 +54,7 @@ class GloveboxNavHostDestinationsTest {
         controller!!.newIntent(Intent(app, MainActivity::class.java))
     }
 
-    private fun gone() = compose.waitUntil(10_000) { graph.get<PendingDestination>().destination.value == null }
+    private fun gone() = compose.waitUntil(TIMEOUT) { graph.get<PendingDestination>().destination.value == null }
 
     @Test
     fun `the recalls notification opens that vehicle's recalls`() {
@@ -78,7 +79,7 @@ class GloveboxNavHostDestinationsTest {
         gone()
         // One Back leaves it: it wasn't stacked on itself.
         controller!!.get().onBackPressedDispatcher.onBackPressed()
-        compose.waitUntil(10_000) { compose.onAllNodes(androidx.compose.ui.test.hasText(string(R.string.settings_backup))).fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(TIMEOUT) { compose.onAllNodes(androidx.compose.ui.test.hasText(string(R.string.settings_backup))).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test
@@ -92,7 +93,7 @@ class GloveboxNavHostDestinationsTest {
         // Still the garage list, with its add button.
         compose.waitForDescription(string(R.string.garage_add_vehicle))
         arrive(Destination.VehicleHome(tacoma))
-        compose.waitUntil(10_000) { compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(string(R.string.garage_add_vehicle))).fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(TIMEOUT) { compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(string(R.string.garage_add_vehicle))).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test
@@ -140,7 +141,7 @@ class GloveboxNavHostDestinationsTest {
         open(Destination.Shortcut(ShortcutTask.UPDATE_MILEAGE))
         compose.waitForText(string(R.string.choose_vehicle_mileage))
         compose.onNodeWithText(string(R.string.cancel)).performClick()
-        compose.waitUntil(10_000) { compose.onAllNodes(androidx.compose.ui.test.hasText(string(R.string.choose_vehicle_mileage))).fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(TIMEOUT) { compose.onAllNodes(androidx.compose.ui.test.hasText(string(R.string.choose_vehicle_mileage))).fetchSemanticsNodes().isEmpty() }
         assertNull(graph.get<PendingDestination>().destination.value)
     }
 }

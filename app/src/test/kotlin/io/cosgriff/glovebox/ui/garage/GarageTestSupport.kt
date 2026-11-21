@@ -113,8 +113,12 @@ fun testSettings(
 fun routeHandle(key: NavKey): SavedStateHandle =
     SavedStateHandle(mapOf("io.cosgriff.glovebox.route" to encodeToSavedState(NavKeySerializer(), key)))
 
-/** How long a test waits on the wall clock for other threads; generous, as the machine running them may be busy. */
-const val TIMEOUT = 15_000L
+/**
+ * How long a test waits on the wall clock for a condition that other threads bring about. Every such wait uses
+ * this: it only bounds a failure, since a wait ends as soon as its condition holds, and a full build or a CI
+ * runner can keep a test's threads off the CPU for longer than 10 s (#640).
+ */
+const val TIMEOUT = 30_000L
 
 /** The first value of this flow that [matches], waiting on the wall clock for Room's threads. */
 suspend fun <T> Flow<T>.awaitMatching(matches: (T) -> Boolean): T =

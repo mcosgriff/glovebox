@@ -1,5 +1,6 @@
 package io.cosgriff.glovebox.ui.history
 
+import io.cosgriff.glovebox.ui.garage.TIMEOUT
 import io.cosgriff.glovebox.data.log.VehicleLogs
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,10 +63,10 @@ class HistoryScreenTest {
     private fun plural(id: Int, n: Int, vararg args: Any) = t.context.resources.getQuantityString(id, n, *args)
 
     private fun SemanticsNodeInteractionsProvider.waitForText(text: String, substring: Boolean = false) =
-        compose.waitUntil(5_000) { onAllNodes(androidx.compose.ui.test.hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(TIMEOUT) { onAllNodes(androidx.compose.ui.test.hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun SemanticsNodeInteractionsProvider.waitForNoText(text: String, substring: Boolean = false) =
-        compose.waitUntil(5_000) { onAllNodes(androidx.compose.ui.test.hasText(text, substring = substring)).fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(TIMEOUT) { onAllNodes(androidx.compose.ui.test.hasText(text, substring = substring)).fetchSemanticsNodes().isEmpty() }
 
     private fun show(vm: HistoryViewModel, opened: MutableList<Long> = mutableListOf(), sorting: MutableList<Long> = mutableListOf()) {
         compose.setContent {
@@ -312,7 +313,7 @@ class HistoryScreenTest {
         assertEquals(true, vm.archived)
     }
 
-    private fun waitForOdometer(miles: Int) = compose.waitUntil(5_000) {
+    private fun waitForOdometer(miles: Int) = compose.waitUntil(TIMEOUT) {
         compose.onAllNodes(hasContentDescription(string(R.string.history_odometer_description, miles.asDistance(DistanceUnit.MILES)))).fetchSemanticsNodes().isNotEmpty()
     }
 

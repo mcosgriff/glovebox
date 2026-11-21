@@ -1,5 +1,6 @@
 package io.cosgriff.glovebox.ui.service
 
+import io.cosgriff.glovebox.ui.garage.TIMEOUT
 import io.cosgriff.glovebox.ui.garage.closeWhenIdle
 import io.cosgriff.glovebox.ui.garage.testDatabase
 import android.content.Context
@@ -162,7 +163,7 @@ internal fun routeHandle(key: NavKey) = SavedStateHandle(mapOf("io.cosgriff.glov
  * Waits for work a ViewModel started on the database's own threads. With `Dispatchers.Main` set to
  * `Unconfined` it carries on there, so there is no test clock to advance.
  */
-internal fun awaitUntil(what: String = "the condition", timeoutMs: Long = 5_000, condition: () -> Boolean) {
+internal fun awaitUntil(what: String = "the condition", timeoutMs: Long = TIMEOUT, condition: () -> Boolean) {
     val end = System.currentTimeMillis() + timeoutMs
     while (!condition()) {
         check(System.currentTimeMillis() < end) { "Timed out waiting for $what" }
@@ -184,7 +185,7 @@ internal fun forgetFileProviderRoots() {
  * Lets the main thread run until [condition] holds: work a ViewModel started goes back and forth between the
  * database's threads and the main one, and `waitUntil` alone doesn't always let the main one run.
  */
-internal fun androidx.compose.ui.test.junit4.ComposeTestRule.settle(what: String = "the condition", timeoutMs: Long = 5_000, condition: () -> Boolean) {
+internal fun androidx.compose.ui.test.junit4.ComposeTestRule.settle(what: String = "the condition", timeoutMs: Long = TIMEOUT, condition: () -> Boolean) {
     val end = System.currentTimeMillis() + timeoutMs
     while (true) {
         waitForIdle()

@@ -1,5 +1,6 @@
 package io.cosgriff.glovebox.ui.photo
 
+import io.cosgriff.glovebox.ui.garage.TIMEOUT
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
@@ -55,10 +56,10 @@ class PhotoViewerScreenTest {
     private fun string(id: Int, vararg args: Any) = t.context.getString(id, *args)
 
     private fun waitFor(description: String) =
-        compose.waitUntil(5_000) { compose.onAllNodes(hasContentDescription(description)).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(TIMEOUT) { compose.onAllNodes(hasContentDescription(description)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun waitForText(text: String) =
-        compose.waitUntil(5_000) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(TIMEOUT) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
 
     private suspend fun recordWith(vararg files: String): Long {
         val id = t.record(t.vehicle())

@@ -4,8 +4,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -249,9 +249,11 @@ class ReminderRulesScreenTest {
         compose.onNodeWithText(text(R.string.rules_add_override)).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.rules_override_which)).assertIsDisplayed()
         compose.onNodeWithText("Inspect brakes").performClick()
-        // The dialog's choice, over the default rule's own button.
-        compose.onAllNodesWithText(DueRule.TIME_ONLY.ruleLabel()).onLast().performClick()
+        // The dialog's choice, not the default rule's own button behind it.
+        compose.onNode(hasText(DueRule.TIME_ONLY.ruleLabel()) and hasAnyAncestor(isDialog())).performClick()
         compose.until { world.items(id).first { it.id == brakes }.ruleOverride == DueRule.TIME_ONLY.name }
+        // The screen hears of the write from Room a moment later.
+        compose.until { vm.rules.value?.items?.any { it.id == brakes && it.rule == DueRule.TIME_ONLY } == true }
 
         shows(text(R.string.rules_everything_else))
         compose.onNodeWithText(text(R.string.rules_override_value, DueRule.TIME_ONLY.ruleLabel())).performScrollTo().performClick()

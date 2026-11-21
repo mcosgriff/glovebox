@@ -12,10 +12,12 @@ import io.cosgriff.glovebox.ShellTestApp
 import io.cosgriff.glovebox.data.db.RecallEntity
 import io.cosgriff.glovebox.data.db.RecallWork
 import io.cosgriff.glovebox.data.db.toModel
+import io.cosgriff.glovebox.domain.LogEdits
 import io.cosgriff.glovebox.domain.RecordLine
 import io.cosgriff.glovebox.domain.ServiceRecord
 import io.cosgriff.glovebox.idleMainUntil
 import io.cosgriff.glovebox.string
+import io.cosgriff.glovebox.ui.garage.TIMEOUT
 import io.cosgriff.glovebox.ui.service.RecordActions
 import io.cosgriff.glovebox.waitForText
 import kotlinx.coroutines.runBlocking
@@ -29,10 +31,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
-import java.time.Duration
 import java.time.LocalDate
 
 /** The nav host's snackbar for service-log changes: what each change says, and what its button does. */
@@ -159,8 +159,10 @@ class GloveboxNavHostEventsTest {
         val id = graph.logService(vehicle, null, today.minusDays(5), 61_050)
         runBlocking { actions.delete(checkNotNull(record(id))) }
         compose.waitForText(string(R.string.event_deleted))
-        shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofSeconds(11))
-        compose.waitUntil(10_000) { compose.onAllNodesWithTextCount(string(R.string.event_deleted)) == 0 }
+        // The bar's time runs on the compose test clock, not the main looper's: move that clock past it at once,
+        // rather than have the wait below tick it a frame at a time against the wall clock.
+        compose.mainClock.advanceTimeBy(LogEdits.UNDO_SECONDS * 1000L + 1_000)
+        compose.waitUntil(TIMEOUT) { compose.onAllNodesWithTextCount(string(R.string.event_deleted)) == 0 }
         assertNull(record(id))
     }
 
@@ -170,7 +172,7 @@ class GloveboxNavHostEventsTest {
         runBlocking { actions.delete(checkNotNull(record(id))) }
         compose.waitForText(string(R.string.event_deleted))
         compose.onNodeWithContentDescription(DISMISS).performClick()
-        compose.waitUntil(10_000) { compose.onAllNodesWithTextCount(string(R.string.event_deleted)) == 0 }
+        compose.waitUntil(TIMEOUT) { compose.onAllNodesWithTextCount(string(R.string.event_deleted)) == 0 }
         assertNull(record(id))
     }
 

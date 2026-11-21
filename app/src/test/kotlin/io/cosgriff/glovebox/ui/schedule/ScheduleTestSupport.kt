@@ -1,5 +1,6 @@
 package io.cosgriff.glovebox.ui.schedule
 
+import io.cosgriff.glovebox.ui.garage.TIMEOUT
 import io.cosgriff.glovebox.ui.garage.closeWhenIdle
 import io.cosgriff.glovebox.ui.garage.testDatabase
 import android.content.Context
@@ -123,7 +124,7 @@ fun line(label: String, itemId: Long? = null, catalogId: String? = null) = Servi
 fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
 /** Runs the main looper until [condition] holds: Room and DataStore answer on threads of their own. */
-fun eventually(timeoutMs: Long = 10_000, condition: () -> Boolean) {
+fun eventually(timeoutMs: Long = TIMEOUT, condition: () -> Boolean) {
     val end = System.currentTimeMillis() + timeoutMs
     while (true) {
         idle()
@@ -165,7 +166,7 @@ fun ComposeContentTestRule.waitFor(text: String, substring: Boolean = false) =
  * Waits for [condition] while the screen and the main looper run: a ViewModel's write goes through Room's
  * own threads and comes back on the main looper, which the compose rule alone doesn't always turn.
  */
-fun ComposeContentTestRule.until(timeoutMs: Long = 10_000, condition: () -> Boolean) {
+fun ComposeContentTestRule.until(timeoutMs: Long = TIMEOUT, condition: () -> Boolean) {
     val end = System.currentTimeMillis() + timeoutMs
     while (true) {
         waitForIdle()

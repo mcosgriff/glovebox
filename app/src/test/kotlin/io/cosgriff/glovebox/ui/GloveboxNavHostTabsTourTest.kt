@@ -1,5 +1,6 @@
 package io.cosgriff.glovebox.ui
 
+import io.cosgriff.glovebox.ui.garage.TIMEOUT
 import android.content.Intent
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import io.cosgriff.glovebox.MainActivity
@@ -119,7 +120,7 @@ class GloveboxNavHostTabsTourTest {
         compose.waitForText(string(R.string.record_delete_title))
         compose.tap(string(R.string.delete))
         compose.waitForText(string(R.string.event_deleted))
-        compose.waitUntil(10_000) { runBlocking { graph.db.service().record(record) } == null }
+        compose.waitUntil(TIMEOUT) { runBlocking { graph.db.service().record(record) } == null }
     }
 
     @Test
@@ -188,7 +189,7 @@ class GloveboxNavHostTabsTourTest {
         compose.tap(string(R.string.delete))
         compose.tapDescription(string(R.string.cancel))
         compose.tap(string(R.string.archived_move_back))
-        compose.waitUntil(10_000) { runBlocking { graph.db.vehicles().byId(sold) }?.archivedOn == null }
+        compose.waitUntil(TIMEOUT) { runBlocking { graph.db.vehicles().byId(sold) }?.archivedOn == null }
         compose.back()
 
         compose.tap("Civic", substring = true)
