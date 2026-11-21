@@ -1,5 +1,6 @@
 package io.cosgriff.glovebox.ui.history
 
+import io.cosgriff.glovebox.ui.garage.TIMEOUT
 import android.Manifest
 import android.app.Application
 import androidx.compose.ui.test.hasText
@@ -68,10 +69,10 @@ class RecordDetailScreenTest {
     private fun plural(id: Int, n: Int, vararg args: Any) = t.context.resources.getQuantityString(id, n, *args)
 
     private fun waitForText(text: String, substring: Boolean = false) =
-        compose.waitUntil(5_000) { compose.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(TIMEOUT) { compose.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun waitForNoText(text: String) =
-        compose.waitUntil(5_000) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(TIMEOUT) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isEmpty() }
 
     private fun detail(recordId: Long) = t.owned(
         RecordDetailViewModel(routeHandle(RecordDetailRoute(recordId)), t.db.service(), t.logs, t.actions, t.picker),

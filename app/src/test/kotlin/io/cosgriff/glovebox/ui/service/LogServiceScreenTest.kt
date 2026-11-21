@@ -1,5 +1,6 @@
 package io.cosgriff.glovebox.ui.service
 
+import io.cosgriff.glovebox.ui.garage.TIMEOUT
 import io.cosgriff.glovebox.data.log.VehicleLogs
 import android.Manifest
 import android.app.Application
@@ -58,7 +59,7 @@ class LogServiceScreenTest {
     private fun plural(id: Int, n: Int, vararg args: Any) = t.context.resources.getQuantityString(id, n, *args)
 
     private fun waitForText(text: String, substring: Boolean = false) =
-        compose.waitUntil(5_000) { compose.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(TIMEOUT) { compose.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun checkbox(label: String) = compose.onNode(isToggleable() and hasText(label))
 

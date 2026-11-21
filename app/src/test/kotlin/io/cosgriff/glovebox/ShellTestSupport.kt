@@ -1,5 +1,6 @@
 package io.cosgriff.glovebox
 
+import io.cosgriff.glovebox.ui.garage.TIMEOUT
 import io.cosgriff.glovebox.ui.garage.closeWhenIdle
 import io.cosgriff.glovebox.ui.garage.testDatabase
 import io.cosgriff.glovebox.data.log.VehicleLogs
@@ -9,9 +10,11 @@ import android.content.Context
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -314,18 +317,26 @@ class ShellGraph(private val app: Application) {
 /** A tall phone, so a whole screen fits without scrolling. */
 const val SHELL_PHONE = "w411dp-h1100dp-xhdpi"
 
-/** Waits for [text] to be on screen: the app's screens read DataStore and Room off the main thread. */
-fun ComposeTestRule.waitForText(text: String, substring: Boolean = false, timeoutMs: Long = 10_000) =
+/**
+ * Waits for [text] to be on screen: the app's screens read DataStore and Room off the main thread. If it never
+ * comes, the failure says what was on screen instead, so a failure on CI can be read without running it again.
+ */
+fun ComposeTestRule.waitForText(text: String, substring: Boolean = false, timeoutMs: Long = TIMEOUT) = try {
     waitUntil(timeoutMs) { onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty() }
+} catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
+    val roots = onAllNodes(androidx.compose.ui.test.isRoot())
+    val screen = (0 until roots.fetchSemanticsNodes().size).joinToString("\n") { roots[it].printToString() }
+    throw AssertionError("'$text' was not on screen after $timeoutMs ms. On screen:\n$screen", e)
+}
 
 /** As [waitForText], by a node's content description. */
-fun ComposeTestRule.waitForDescription(description: String, timeoutMs: Long = 10_000) =
+fun ComposeTestRule.waitForDescription(description: String, timeoutMs: Long = TIMEOUT) =
     waitUntil(timeoutMs) { onAllNodesWithContentDescription(description).fetchSemanticsNodes().isNotEmpty() }
 
 fun string(id: Int, vararg args: Any): String = ShellTestApp.current.getString(id, *args)
 
 /** Runs the main thread's queue until [done], for work that arrives there from another thread (DataStore, Room). */
-fun idleMainUntil(timeoutMs: Long = 10_000, done: () -> Boolean) {
+fun idleMainUntil(timeoutMs: Long = TIMEOUT, done: () -> Boolean) {
     val end = System.currentTimeMillis() + timeoutMs
     while (true) {
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
@@ -348,7 +359,7 @@ fun ComposeTestRule.tap(text: String, substring: Boolean = false) {
     waitForText(text, substring)
     val node = onAllNodes(androidx.compose.ui.test.hasText(text, substring = substring)).onLast()
     scrollIntoView(node)
-    node.performClick()
+    press(node)
     waitForIdle()
 }
 
@@ -357,7 +368,7 @@ fun ComposeTestRule.tapDescription(description: String) {
     waitForDescription(description)
     val node = onAllNodes(androidx.compose.ui.test.hasContentDescription(description)).onLast()
     scrollIntoView(node)
-    node.performClick()
+    press(node)
     waitForIdle()
 }
 
@@ -365,8 +376,18 @@ fun ComposeTestRule.tapDescription(description: String) {
 fun ComposeTestRule.back() = tapDescription(string(R.string.back))
 
 /** Waits until nothing on screen shows [text]. */
-fun ComposeTestRule.waitForNoText(text: String, timeoutMs: Long = 10_000) =
+fun ComposeTestRule.waitForNoText(text: String, timeoutMs: Long = TIMEOUT) =
     waitUntil(timeoutMs) { onAllNodes(androidx.compose.ui.test.hasText(text)).fetchSemanticsNodes().isEmpty() }
+
+/**
+ * Clicks [node] through its click action where it has one, as a screen reader would, not by a touch at where it was
+ * last laid out: a page still filling in (a card read from Room, the maker's lists) can move it between the scroll
+ * and the touch, and the touch lands on whatever slid under it (#640).
+ */
+private fun press(node: androidx.compose.ui.test.SemanticsNodeInteraction) {
+    val clickable = androidx.compose.ui.semantics.SemanticsActions.OnClick in node.fetchSemanticsNode().config
+    if (clickable) node.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) else node.performClick()
+}
 
 private fun scrollIntoView(node: androidx.compose.ui.test.SemanticsNodeInteraction) {
     // Only nodes inside a scrolling page can be scrolled to; the rest are already in view.
@@ -377,7 +398,7 @@ private fun scrollIntoView(node: androidx.compose.ui.test.SemanticsNodeInteracti
 
 /** Switches to the bottom bar's tab labelled [label]. */
 fun ComposeTestRule.tab(label: String) {
-    waitUntil(10_000) { onAllNodes(androidx.compose.ui.test.hasText(label) and androidx.compose.ui.test.isSelectable()).fetchSemanticsNodes().isNotEmpty() }
+    waitUntil(TIMEOUT) { onAllNodes(androidx.compose.ui.test.hasText(label) and androidx.compose.ui.test.isSelectable()).fetchSemanticsNodes().isNotEmpty() }
     onAllNodes(androidx.compose.ui.test.hasText(label) and androidx.compose.ui.test.isSelectable()).onLast().performClick()
     waitForIdle()
 }

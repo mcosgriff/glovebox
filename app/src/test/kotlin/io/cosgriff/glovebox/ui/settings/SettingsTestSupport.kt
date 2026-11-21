@@ -1,5 +1,6 @@
 package io.cosgriff.glovebox.ui.settings
 
+import io.cosgriff.glovebox.ui.garage.TIMEOUT
 import io.cosgriff.glovebox.ui.garage.closeWhenIdle
 import io.cosgriff.glovebox.ui.garage.testDatabase
 import android.content.Context
@@ -23,8 +24,16 @@ import io.cosgriff.glovebox.data.photo.DocumentStore
 import io.cosgriff.glovebox.data.photo.RecordPhotoStore
 import io.cosgriff.glovebox.data.settings.SettingsRepository
 import io.cosgriff.glovebox.ui.service.RecordActions
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -117,25 +126,50 @@ fun routeHandle(route: NavKey): SavedStateHandle =
 /** The nav host's key for the route (`Navigation.kt`); a test can't reach the private constant. */
 private const val ROUTE_KEY = "io.cosgriff.glovebox.route"
 
-/** ViewModels launch on Main; here that is a test dispatcher, so their work runs as soon as it is started. */
+/**
+ * ViewModels launch on Main; here that is a test dispatcher, so their work runs as soon as it is started.
+ *
+ * A ViewModel handed to [keep] is cleared, and what it started has finished, before Main is put back. Work it
+ * left running (a `WhileSubscribed` state keeps its upstream for 5 s, a query comes back from Room's thread) would
+ * otherwise reach for Main while it is being reset: "Dispatchers.Main is used concurrently with setting it" (#640).
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainDispatcherRule : TestWatcher() {
+    private val store = ViewModelStore()
+    private val jobs = mutableListOf<Job>()
+
+    /** [made], cleared at the end of the test, before Main is put back. */
+    fun <T : ViewModel> keep(made: T): T {
+        jobs += made.viewModelScope.coroutineContext.job
+        val key = "${made.javaClass.name}#${jobs.size}"
+        ViewModelProvider.create(store, object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <V : ViewModel> create(modelClass: Class<V>): V = made as V
+        })[key, made.javaClass]
+        return made
+    }
+
     override fun starting(description: Description) = Dispatchers.setMain(UnconfinedTestDispatcher())
-    override fun finished(description: Description) = Dispatchers.resetMain()
+
+    override fun finished(description: Description) {
+        store.clear()
+        runBlocking { withTimeout(TIMEOUT) { jobs.joinAll() } }
+        Dispatchers.resetMain()
+    }
 }
 
 /**
  * Waits, in real time, until [check] holds. The database and the settings store answer on their own threads,
  * so a test's virtual clock can't wait for them.
  */
-suspend fun eventually(timeoutMs: Long = 10_000, check: suspend () -> Boolean) = withContext(Dispatchers.Default) {
+suspend fun eventually(timeoutMs: Long = TIMEOUT, check: suspend () -> Boolean) = withContext(Dispatchers.Default) {
     withTimeout(timeoutMs) {
         while (!check()) delay(10)
     }
 }
 
 /** The first value of a screen's state that satisfies [check], waited for in real time while subscribed. */
-suspend fun <T> kotlinx.coroutines.flow.Flow<T>.awaitValue(timeoutMs: Long = 10_000, check: (T) -> Boolean): T = withContext(Dispatchers.Default) {
+suspend fun <T> kotlinx.coroutines.flow.Flow<T>.awaitValue(timeoutMs: Long = TIMEOUT, check: (T) -> Boolean): T = withContext(Dispatchers.Default) {
     withTimeout(timeoutMs) { first(check) }
 }
 
@@ -156,14 +190,14 @@ fun androidx.compose.ui.test.junit4.ComposeContentTestRule.show(content: @androi
  * Waits, in real time, until [condition] holds. The compose rule's own wait doesn't run Robolectric's main looper,
  * where a ViewModel's work resumes once the database or the settings store has answered, so this runs it each time.
  */
-fun androidx.compose.ui.test.junit4.ComposeContentTestRule.waitFor(timeoutMs: Long = 10_000, condition: () -> Boolean) =
+fun androidx.compose.ui.test.junit4.ComposeContentTestRule.waitFor(timeoutMs: Long = TIMEOUT, condition: () -> Boolean) =
     waitUntil(timeoutMs) {
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
         condition()
     }
 
 /** Waits, in real time, until something on screen reads [text]. */
-fun androidx.compose.ui.test.junit4.ComposeContentTestRule.waitForText(text: String, substring: Boolean = false, timeoutMs: Long = 10_000) =
+fun androidx.compose.ui.test.junit4.ComposeContentTestRule.waitForText(text: String, substring: Boolean = false, timeoutMs: Long = TIMEOUT) =
     waitFor(timeoutMs) { onAllNodes(androidx.compose.ui.test.hasText(text, substring = substring), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
 
 /**

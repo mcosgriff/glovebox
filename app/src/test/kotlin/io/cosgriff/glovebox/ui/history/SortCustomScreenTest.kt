@@ -1,5 +1,6 @@
 package io.cosgriff.glovebox.ui.history
 
+import io.cosgriff.glovebox.ui.garage.TIMEOUT
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -56,7 +57,7 @@ class SortCustomScreenTest {
     private fun lineName(id: String) = string(R.string.sort_custom_line, catalogLabel(id), catalogCategoryLabel(ServiceCatalog.categoryOf(id)!!.id))
 
     private fun waitForText(text: String, substring: Boolean = false) =
-        compose.waitUntil(5_000) { compose.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(TIMEOUT) { compose.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
 
     private fun sorter(car: Long) = t.owned(
         SortCustomViewModel(

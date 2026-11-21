@@ -1,7 +1,9 @@
 package io.cosgriff.glovebox.ui.vehicle
 
+import io.cosgriff.glovebox.ui.garage.TIMEOUT
 import io.cosgriff.glovebox.ui.garage.closeWhenIdle
 import io.cosgriff.glovebox.ui.garage.testDatabase
+import androidx.compose.ui.test.hasText
 import io.cosgriff.glovebox.data.log.VehicleLogs
 import io.cosgriff.glovebox.ui.bulletins.BulletinCatalog
 import android.app.Application
@@ -132,7 +134,7 @@ private const val ROUTE_KEY = "io.cosgriff.glovebox.route"
  * Waits until [condition] holds, letting the main looper run between looks: the database answers on its
  * own threads and the ViewModels pick that up on the main one, which `waitUntil` alone doesn't drive.
  */
-internal fun ComposeContentTestRule.awaitThat(timeoutMillis: Long = 10_000, condition: suspend () -> Boolean) {
+internal fun ComposeContentTestRule.awaitThat(timeoutMillis: Long = TIMEOUT, condition: suspend () -> Boolean) {
     val end = System.currentTimeMillis() + timeoutMillis
     while (true) {
         waitForIdle()
@@ -143,10 +145,16 @@ internal fun ComposeContentTestRule.awaitThat(timeoutMillis: Long = 10_000, cond
 }
 
 /**
+ * Waits until [text] is on screen. After a write, wait for this rather than for the row alone: the screen hears
+ * of the row from Room a moment after it is written.
+ */
+internal fun ComposeContentTestRule.awaitText(text: String) = awaitThat { onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+
+/**
  * Waits until [condition] holds, for work on the app's own scope (an Undo, a picked file), which needs no
  * screen; the main looper runs between looks, for whatever that work hands back to it.
  */
-internal suspend fun eventually(timeoutMillis: Long = 10_000, condition: suspend () -> Boolean) {
+internal suspend fun eventually(timeoutMillis: Long = TIMEOUT, condition: suspend () -> Boolean) {
     val end = System.currentTimeMillis() + timeoutMillis
     while (!condition()) {
         check(System.currentTimeMillis() < end) { "Still not so after $timeoutMillis ms" }

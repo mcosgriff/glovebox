@@ -1,5 +1,6 @@
 package io.cosgriff.glovebox
 
+import io.cosgriff.glovebox.ui.garage.TIMEOUT
 import android.Manifest
 import android.content.Intent
 import android.view.View
@@ -97,7 +98,7 @@ class MainActivityTest {
         returning()
         val activity = launch()
         compose.waitForText(string(R.string.garage_title))
-        compose.waitUntil(10_000) { secure(activity) }
+        compose.waitUntil(TIMEOUT) { secure(activity) }
     }
 
     @Test
@@ -105,7 +106,7 @@ class MainActivityTest {
         graph.settings { setWelcomeSeen(); setBiometricLock(false); setHideInRecents(false) }
         val activity = launch()
         compose.waitForText(string(R.string.garage_title))
-        compose.waitUntil(10_000) { !secure(activity) }
+        compose.waitUntil(TIMEOUT) { !secure(activity) }
     }
 
     @Test

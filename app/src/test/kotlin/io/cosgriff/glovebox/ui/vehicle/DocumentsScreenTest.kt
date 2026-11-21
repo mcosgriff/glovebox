@@ -27,7 +27,6 @@ import io.cosgriff.glovebox.ui.service.text
 import io.cosgriff.glovebox.ui.theme.GloveboxTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -184,8 +183,8 @@ class DocumentsScreenTest {
         menu()
         item(R.string.delete)
         compose.onNode(hasText(g.string(R.string.delete)) and hasClickAction()).click()
-        compose.awaitThat { g.db.documents().byId(doc) == null }
-        assertFalse(file.exists())
+        // The row goes first and the file a moment later, on the store's own thread: wait for both.
+        compose.awaitThat { g.db.documents().byId(doc) == null && !file.exists() }
     }
 
     @Test
@@ -250,8 +249,8 @@ class DocumentsScreenTest {
         assertNull(g.documentPicker.added.value)
 
         compose.onNode(hasText(g.string(R.string.documents_dont_keep)) and hasClickAction()).click()
-        compose.awaitThat { g.db.documents().documentsFor(id).isEmpty() }
-        assertFalse(File(g.crypto.photoDir, row.fileName).exists())
+        // As with Delete: the row goes first and the file a moment later.
+        compose.awaitThat { g.db.documents().documentsFor(id).isEmpty() && !File(g.crypto.photoDir, row.fileName).exists() }
     }
 
     @Test

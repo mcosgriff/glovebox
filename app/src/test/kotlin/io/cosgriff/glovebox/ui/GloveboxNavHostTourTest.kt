@@ -1,5 +1,6 @@
 package io.cosgriff.glovebox.ui
 
+import io.cosgriff.glovebox.ui.garage.TIMEOUT
 import android.content.Intent
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import io.cosgriff.glovebox.MainActivity
@@ -146,7 +147,7 @@ class GloveboxNavHostTourTest {
         compose.tap(string(R.string.sold_archive))
         compose.waitForText(string(R.string.event_archived, "").trim(), substring = true)
         compose.tap(string(R.string.undo))
-        compose.waitUntil(10_000) { runBlocking { graph.db.vehicles().byId(id) }?.archivedOn == null }
+        compose.waitUntil(TIMEOUT) { runBlocking { graph.db.vehicles().byId(id) }?.archivedOn == null }
     }
 
     @Test

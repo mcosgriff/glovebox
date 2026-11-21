@@ -1,5 +1,6 @@
 package io.cosgriff.glovebox.lock
 
+import io.cosgriff.glovebox.ui.garage.TIMEOUT
 import android.app.Activity
 import android.app.KeyguardManager
 import android.content.pm.PackageManager
@@ -65,7 +66,7 @@ class LockScreenTest {
 
     /** Android's prompt is up and waiting for an answer. */
     private fun prompted() {
-        compose.waitUntil(10_000) { ShadowBiometricPrompt.getCurrentPrompt() != null }
+        compose.waitUntil(TIMEOUT) { ShadowBiometricPrompt.getCurrentPrompt() != null }
     }
 
     @Test
@@ -187,7 +188,7 @@ class LockScreenAndroid10Test {
 
     private fun confirmCredentials(): android.content.Intent {
         var asked: android.content.Intent? = null
-        compose.waitUntil(10_000) {
+        compose.waitUntil(TIMEOUT) {
             scenario.onActivity { asked = shadowOf(it).peekNextStartedActivityForResult()?.intent }
             asked != null
         }
