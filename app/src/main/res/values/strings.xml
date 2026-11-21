@@ -2166,7 +2166,6 @@
     <string name="settings_distance_note">For vehicles you add from now on. Each vehicle keeps its own unit, since that is what its odometer reads: to change one already in the garage, open its Vehicle details.</string>
     <string name="settings_recall_checks">Check for new recalls</string>
     <string name="settings_recall_note">Only the year, make and model are sent to NHTSA. With Never, recalls are checked only when you tap Refresh.</string>
-    <string name="settings_schedule_note">Each vehicle has its own schedule.</string>
     <string name="settings_appearance">APPEARANCE</string>
     <string name="settings_theme">Theme</string>
     <string name="theme_system">System</string>
@@ -2197,8 +2196,6 @@
     <string name="export_pdf_note">For resale or a shop</string>
     <string name="export_markdown">Markdown</string>
     <string name="export_markdown_note">Plain text, .md</string>
-    <string name="settings_import">Import</string>
-    <string name="settings_import_note">History or schedules from a JSON file · nothing of yours changes unless you say so</string>
     <string name="settings_delete_all">Delete all data</string>
     <string name="settings_privacy_line">Only a VIN, or a year, make and model, is sent to NHTSA, to decode it and look up recalls. Nothing else leaves your phone.</string>
     <string name="about_title">About Glovebox</string>
@@ -2385,6 +2382,7 @@
     <string name="and_more">and %1$s more</string>
 
     <!-- Import (ImportScreen) -->
+    <string name="import_title">Import</string>
     <string name="import_pdf_too_big">That PDF is too big (the most is 20 MB).</string>
     <string name="import_pdf_unreadable">That PDF couldn\'t be read. A password-protected PDF can\'t be imported.</string>
     <string name="import_carfax_report">Carfax report</string>
@@ -2407,7 +2405,6 @@
     <string name="import_severe_only">only for severe use</string>
     <string name="import_intro">Add service history, a maintenance schedule or milestones to a vehicle from a JSON file, or the service visits from a Carfax report saved as a PDF. The file is checked first, and you see what it would do before anything is saved.</string>
     <string name="import_how_to">How to write a file (opens in your browser)</string>
-    <string name="import_no_vehicle">Add a vehicle first: an import goes into one of your vehicles.</string>
     <string name="import_last_done_note">New items start as \"Not logged yet\". If you know when any were last done, say so and their reminders start counting.</string>
     <string name="import_see_schedule">See the schedule</string>
     <string name="import_see_milestones">See milestones</string>
@@ -2415,14 +2412,12 @@
     <string name="import_see_torque">See torque specs</string>
     <string name="import_another">Import another file</string>
     <string name="import_into">IMPORT INTO</string>
-    <string name="import_sold">Sold</string>
     <string name="import_file_section">FILE</string>
     <string name="import_choose">Choose a file</string>
     <string name="import_torque_title">Import torque specs</string>
     <string name="import_torque_intro">Add rows to this vehicle\'s torque specs from a JSON file, or fill in ones that have no value yet. The file is checked first, and you see what it would do before anything is saved.</string>
     <string name="import_torque_only">This file isn\'t torque specs. Other files are imported from Settings → Import or the vehicle\'s details.</string>
     <string name="import_torque_elsewhere">This is a torque specs file. Import it from the vehicle\'s Torque &amp; fastener specs page.</string>
-    <string name="import_needs_vehicle">The file is fine. Choose which vehicle it goes into.</string>
     <string name="import_add_new">Add new only</string>
     <string name="import_add_new_note">Yours stay exactly as they are</string>
     <string name="import_replace">Replace matching</string>

@@ -31,7 +31,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDate
 
-/** Settings: each row does what it says, and rows with nowhere to lead are left out. */
+/** Settings: each row does what it says, rows with nowhere to lead are left out, and nothing belongs to one vehicle. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = ScreenshotApp::class, qualifiers = PHONE, sdk = [35])
 class SettingsScreenTest {
@@ -50,21 +50,20 @@ class SettingsScreenTest {
 
     @Test
     fun `each choice is saved as the setting, and each row leads where it says`() {
-        val (first, second) = runBlocking {
-            g.vehicle(model = "4Runner") to g.vehicle(make = "Volkswagen", model = "GTI").also { g.db.catalogRules().put("Watr pump", "water-pump", LocalDate.of(2026, 1, 1)) }
+        runBlocking {
+            g.vehicle(model = "4Runner")
+            g.vehicle(make = "Volkswagen", model = "GTI")
+            g.db.catalogRules().put("Watr pump", "water-pump", LocalDate.of(2026, 1, 1))
         }
         val opened = mutableListOf<String>()
-        var schedule: Long? = null
-        val vm = SettingsViewModel(g.settings, g.db.vehicles(), g.db.catalogRules())
+        val vm = SettingsViewModel(g.settings, g.db.catalogRules())
         compose.show {
             SettingsScreen(
                 onOpenRules = { opened += "rules" },
                 onOpenNotifications = { opened += "notifications" },
                 onOpenBackup = { opened += "backup" },
-                onOpenImport = { opened += "import" },
                 onDeleteAll = { opened += "delete" },
                 onOpenAbout = { opened += "about" },
-                onOpenSchedule = { schedule = it },
                 onOpenCategoryRules = { opened += "categories" },
                 vm = vm,
             )
@@ -91,26 +90,23 @@ class SettingsScreenTest {
         compose.onNode(isToggleable() and hasText(text(R.string.settings_scanner_details))).performScrollTo().performClick()
         compose.waitFor { saved().scannerDetails }
 
-        // Two vehicles: the schedule row asks which.
-        compose.onNodeWithText(counted(R.plurals.garage_vehicles, 2, "2")).performScrollTo().performClick()
-        compose.onNodeWithText("GTI", substring = true).performClick()
-        assertEquals(second, schedule)
-        assertTrue(first != second)
-
         row(R.string.settings_reminder_rule).performClick()
         row(R.string.notifications_title).performClick()
         row(R.string.settings_backup).performClick()
-        row(R.string.settings_import).performClick()
         row(R.string.settings_rules).performClick()
         row(R.string.settings_delete_all).performClick()
         row(R.string.about_title).performClick()
-        assertEquals(listOf("rules", "notifications", "backup", "import", "categories", "delete", "about"), opened)
+        assertEquals(listOf("rules", "notifications", "backup", "categories", "delete", "about"), opened)
+
+        // Settings holds only what is global (#605): with vehicles in the garage, still no import or schedule of one.
+        assertTrue(compose.onAllNodes(hasText(text(R.string.import_title))).fetchSemanticsNodes().isEmpty())
+        assertTrue(compose.onAllNodes(hasText(text(R.string.details_schedule))).fetchSemanticsNodes().isEmpty())
     }
 
     @Test
     fun `the app lock and when it locks are saved, and rows with nowhere to lead are left out`() {
-        val vm = SettingsViewModel(g.settings, g.db.vehicles(), g.db.catalogRules())
-        compose.show { SettingsScreen({}, {}, {}, {}, {}, {}, {}, {}, vm = vm) }
+        val vm = SettingsViewModel(g.settings, g.db.catalogRules())
+        compose.show { SettingsScreen({}, {}, {}, {}, {}, {}, vm = vm) }
         // Robolectric's phone reports a screen lock, so the lock can be set as on a phone that has one.
         compose.waitForText(text(R.string.settings_lock_the_app))
         compose.onNodeWithText(LockDelay.ONE_MINUTE.label).performClick()
@@ -118,9 +114,7 @@ class SettingsScreenTest {
         compose.onNode(isToggleable() and hasText(text(R.string.settings_biometrics))).performClick()
         compose.waitFor { !saved().biometricLock }
         compose.waitFor { compose.onAllNodes(hasText(text(R.string.settings_lock_the_app))).fetchSemanticsNodes().isEmpty() }
-        // No vehicle: nothing to import into and no schedule to open; no rules, no rules row.
-        assertTrue(compose.onAllNodes(hasText(text(R.string.settings_import))).fetchSemanticsNodes().isEmpty())
-        assertTrue(compose.onAllNodes(hasText(text(R.string.details_schedule))).fetchSemanticsNodes().isEmpty())
+        // No rules, no rules row.
         assertTrue(compose.onAllNodes(hasText(text(R.string.settings_rules))).fetchSemanticsNodes().isEmpty())
     }
 
@@ -134,16 +128,14 @@ class SettingsScreenTest {
 
     private fun content(
         s: Settings = Settings(),
-        vehicles: List<ScheduleOwner> = listOf(ScheduleOwner(4, "2019 4Runner")),
         canLock: Boolean = true,
-        onSchedule: (Long) -> Unit = {},
         onBiometric: (Boolean) -> Unit = {},
         onDelay: (LockDelay) -> Unit = {},
         onExport: (ExportFormat) -> Unit = {},
         onTheme: (ThemeMode) -> Unit = {},
     ) = compose.show {
         SettingsContent(
-            s, vehicles, canLock, {}, {}, {}, {}, {}, {}, onSchedule,
+            s, canLock, {}, {}, {}, {}, {},
             onSetTheme = onTheme, onSetBiometric = onBiometric, onSetLockDelay = onDelay, onSetHideInRecents = {}, onSetScannerDetails = {},
             onPick = {}, onExport = onExport,
         )
@@ -168,12 +160,9 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `one vehicle's schedule opens at once, and the export buttons say which format`() {
-        var schedule: Long? = null
+    fun `the export buttons say which format`() {
         val exports = mutableListOf<ExportFormat>()
-        content(onSchedule = { schedule = it }, onExport = { exports += it })
-        compose.onNodeWithText("2019 4Runner").performScrollTo().performClick()
-        assertEquals(4L, schedule)
+        content(onExport = { exports += it })
         compose.onNodeWithText(text(R.string.export_pdf)).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.export_markdown)).performScrollTo().performClick()
         assertEquals(listOf(ExportFormat.PDF, ExportFormat.MARKDOWN), exports)

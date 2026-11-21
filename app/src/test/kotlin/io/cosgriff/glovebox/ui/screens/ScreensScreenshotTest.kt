@@ -48,6 +48,7 @@ import io.cosgriff.glovebox.ui.service.CostCard
 import io.cosgriff.glovebox.ui.settings.CategoryRulesContent
 import io.cosgriff.glovebox.ui.settings.SettingsContent
 import io.cosgriff.glovebox.ui.torque.TorqueSpecsContent
+import io.cosgriff.glovebox.ui.vehicle.ArchivedVehiclesContent
 import io.cosgriff.glovebox.ui.vehicle.MileageReadingsContent
 import io.cosgriff.glovebox.ui.vehicle.TakesKnown
 import io.cosgriff.glovebox.ui.vehicle.UpdateMileageSheet
@@ -441,9 +442,9 @@ class ScreensScreenshotTest(private val shade: Shade) {
     @Test
     fun importPreview() = compose.shoot("import_history", shade) {
         ImportContent(
-            vehicles = listOf(Fixtures.history.vehicles.first()), vehicleId = Fixtures.history.vehicles.first().id, vehicleFixed = true, torqueOnly = false,
+            vehicle = Fixtures.history.vehicles.first(), torqueOnly = false,
             pickedName = "history.json", pickedPdf = false, problem = null, preview = Fixtures.importPreview, result = null,
-            onBack = {}, onPick = {}, onChooseVehicle = {}, onInclude = { _, _ -> }, onImport = { _, _, _, _ -> },
+            onBack = {}, onPick = {}, onInclude = { _, _ -> }, onImport = { _, _, _, _ -> },
             onOpenTorqueSpecs = {}, onOpenSchedule = {}, onEnterLastDone = {}, onOpenMilestones = {}, onOpenHistory = { _, _ -> },
         )
     }
@@ -605,11 +606,17 @@ class ScreensScreenshotTest(private val shade: Shade) {
     @Test
     fun settings() = compose.shoot("settings", shade) {
         SettingsContent(
-            Fixtures.settings, Fixtures.settingsVehicles, canLock = true,
-            onOpenRules = {}, onOpenNotifications = {}, onOpenBackup = {}, onOpenImport = {}, onDeleteAll = {}, onOpenAbout = {},
-            onOpenSchedule = {}, onSetTheme = {}, onSetBiometric = {}, onSetLockDelay = {}, onSetHideInRecents = {},
+            Fixtures.settings, canLock = true,
+            onOpenRules = {}, onOpenNotifications = {}, onOpenBackup = {}, onDeleteAll = {}, onOpenAbout = {},
+            onSetTheme = {}, onSetBiometric = {}, onSetLockDelay = {}, onSetHideInRecents = {},
             onSetScannerDetails = {}, onPick = {}, onExport = {},
         )
+    }
+
+    /** A sold vehicle's card: its history, an export, and an import of service history (#605). */
+    @Test
+    fun archived() = compose.shoot("archived", shade) {
+        ArchivedVehiclesContent(Fixtures.archived, onBack = {}, onViewHistory = {}, onImport = {}, onExport = {}, onMoveBack = {}, onDelete = {})
     }
 
     @Test

@@ -81,13 +81,6 @@ fun notificationsText(prefs: NoticePrefs): String {
     }
 }
 
-/** The schedule row: the vehicle's name when there is one, a count to choose from otherwise. Null with no vehicles. */
-fun schedulesText(vehicleNames: List<String>): String? = when (vehicleNames.size) {
-    0 -> null
-    1 -> vehicleNames.single()
-    else -> AppText.res.getQuantityString(R.plurals.garage_vehicles, vehicleNames.size, vehicleNames.size.asNumber())
-}
-
 /** "2 vehicles · 14 records · 9 photos", with the documents' size beside them, which is what can make a backup big. */
 fun backupContents(vehicles: Int, records: Int, photos: Int, documents: Int = 0, documentBytes: Long = 0): String {
     val res = AppText.res

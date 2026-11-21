@@ -35,6 +35,9 @@ Rules for the lock, navigation, shortcuts, the widget, notifications, the welcom
   `DataWipe.erase`.** `DataWipe.finishInterrupted` runs before Hilt and completes a wipe the process didn't
   survive.
 - Settings rows that lead nowhere are left out, not shown dead.
+- **Settings holds only what is global** (#605): app-wide choices, defaults for vehicles added later, the backup,
+  the all-vehicles export, category rules (they belong to no vehicle), Delete all data. One vehicle's things (its
+  schedule, its imports) are reached from that vehicle, never from Settings with a vehicle chooser.
 - The Privacy screen (`privacy_*` arrays in `strings.xml`) **must stay true of the code**: update it with any
   change to the network, permissions, storage, backup or export.
 - Licences come from the AboutLibraries plugin at build time, **offline** (`offlineMode`: it would otherwise download

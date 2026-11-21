@@ -45,6 +45,7 @@ class ArchivedVehiclesScreenTest {
                 ArchivedVehiclesScreen(
                     onBack = { events += "back" },
                     onViewHistory = { events += "history $it" },
+                    onImport = { events += "import $it" },
                     onDelete = { events += "delete $it" },
                     onMessage = { m, _, undo -> messages += m to undo },
                     vm = vm,
@@ -80,8 +81,9 @@ class ArchivedVehiclesScreenTest {
         compose.onNodeWithText("4Runner", substring = true).assertDoesNotExist()
 
         compose.onNode(hasText(g.string(R.string.archived_view_history)) and hasClickAction()).click()
+        compose.onNode(hasText(g.string(R.string.details_import)) and hasClickAction()).click()
         compose.onNode(hasText(g.string(R.string.delete)) and hasClickAction()).click()
-        assertEquals(listOf("history $id", "delete $id"), events)
+        assertEquals(listOf("history $id", "import $id", "delete $id"), events)
     }
 
     @Test

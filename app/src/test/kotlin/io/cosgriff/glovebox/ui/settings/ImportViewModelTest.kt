@@ -29,7 +29,7 @@ import java.io.File
 import java.time.LocalDate
 
 /**
- * Settings → Import against a real database: what the preview says before anything is written, and what an
+ * A vehicle's import against a real database: what the preview says before anything is written, and what an
  * import writes. "Add new only" is the default; "Replace matching" lists what it overwrites; readings that look
  * mistyped are left out unless ticked; an import never deletes and only writes the user's own rows. Service history
  * is planned by `HistoryImportPlanner`, tested on its own; here only that the page's choices reach it and its write
@@ -47,7 +47,8 @@ class ImportViewModelTest {
     @Before fun reset() = runBlocking { g.resetSettings() }
 
 
-    private fun vm(route: ImportRoute = ImportRoute()) = ImportViewModel(
+    /** Opened from the garage's one vehicle, as its details open it, unless [route] says otherwise. */
+    private fun vm(route: ImportRoute = ImportRoute(runBlocking { g.db.vehicles().all() }.single().id)) = ImportViewModel(
         g.db.vehicles(), g.settings, g.db.torque(), g.torqueWriter, g.db.schedule(), g.scheduleItems,
             VehicleLogs(g.db.vehicles(), g.db.schedule(), g.db.service(), g.db.odometer(), g.settings), g.db.milestones(), g.milestoneWriter,
         g.db.catalogRules(), g.db.recommendations(), g.actions, picker, g.documents, routeHandle(route),
@@ -107,34 +108,24 @@ class ImportViewModelTest {
     }
 
     @Test
-    fun `with several vehicles nothing is planned until one is chosen`() = runTest {
-        g.vehicle(model = "4Runner")
-        val second = g.vehicle(make = "Volkswagen", model = "GTI")
-        val vm = vm()
-        assertFalse(vm.vehicleFixed)
-        pick(example("interval-schedule.json"))
-        assertEquals(ImportPreview.NeedsVehicle, vm.preview.awaitValue { it != null })
-
-        vm.chooseVehicle(second)
-        assertEquals(second, vm.vehicleId.awaitValue { it != null })
-        assertEquals(ImportKind.INTERVAL_SCHEDULE, vm.ready().view.kind)
-    }
-
-    @Test
     fun `opened from a vehicle, that vehicle is the one imported into`() = runTest {
         g.vehicle(model = "4Runner")
         val second = g.vehicle(make = "Volkswagen", model = "GTI")
         val vm = vm(ImportRoute(second))
-        assertTrue(vm.vehicleFixed)
-        assertEquals(second, vm.vehicleId.awaitValue { it != null })
+        assertEquals(second, vm.vehicleId)
+        assertEquals("GTI", vm.vehicle.awaitValue { it != null }!!.model)
+        pick(example("interval-schedule.json"))
+        assertEquals(ImportKind.INTERVAL_SCHEDULE, vm.ready().view.kind)
+        assertEquals(second, vm.importAndWait(vm.ready(), ImportMode.ADD_NEW).vehicleId)
+        assertTrue(g.db.schedule().allFor(second).isNotEmpty())
     }
 
     @Test
     fun `torque specs come in only from the torque page, which takes nothing else`() = runTest {
         val id = g.vehicle()
-        val settings = vm()
+        val details = vm(ImportRoute(id))
         pick(example("torque-specs.json"))
-        assertEquals(ImportPreview.Refused(res.getString(R.string.import_torque_elsewhere)), settings.preview.awaitValue { it is ImportPreview.Refused })
+        assertEquals(ImportPreview.Refused(res.getString(R.string.import_torque_elsewhere)), details.preview.awaitValue { it is ImportPreview.Refused })
 
         val torquePage = vm(ImportRoute(id, torqueOnly = true))
         assertTrue(torquePage.torqueOnly)
