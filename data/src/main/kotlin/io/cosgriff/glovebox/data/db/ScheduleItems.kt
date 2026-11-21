@@ -22,8 +22,10 @@ import io.cosgriff.glovebox.domain.KnownSchedules
 import io.cosgriff.glovebox.domain.SavedScheduleItem
 import io.cosgriff.glovebox.domain.ScheduleImport
 import io.cosgriff.glovebox.domain.ScheduleSummaries
+import io.cosgriff.glovebox.domain.ScheduleSummary
 import io.cosgriff.glovebox.domain.ScheduleTemplateItem
 import io.cosgriff.glovebox.domain.ScheduleTemplates
+import io.cosgriff.glovebox.domain.SevereUse
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -64,6 +66,11 @@ data class DraftItem(
     val showsSevere: Boolean get() = !showsE85 && useSevere && active != normal
     /** On its E85 interval. */
     val showsE85: Boolean get() = useE85 && e85 != null
+    /** Severe use changes something on it, so it carries the Normal / Severe switch ([SevereUse], #643). */
+    val severeChanges: Boolean get() = SevereUse.changes(severe, severeOnly)
+
+    /** As it is while its schedule is [on] severe use: on it only if severe use changes something on it ([SevereUse]). */
+    fun severeUse(on: Boolean): DraftItem = copy(useSevere = SevereUse.carried(on, severe, severeOnly))
 
     companion object {
         /** A new item of the user's own, starting at 5,000 mi or 6 months: Glovebox's figure, so a schedule figure in [unit]. */
@@ -110,7 +117,8 @@ fun ScheduleTemplateItem.toDraft(name: String): DraftItem = DraftItem(key = key,
 
 /**
  * The row a draft is saved as: the one place a schedule item's row is built (#620). A service is kept only on an
- * item of the user's own, and E85 use only on an item with an E85 interval. Only [ScheduleItems] writes these.
+ * item of the user's own, severe use only on an item it changes ([SevereUse], #643), and E85 use only on an item
+ * with an E85 interval. Only [ScheduleItems] writes these.
  */
 internal fun DraftItem.toEntity(vehicleId: Long): ScheduleItemEntity = ScheduleItemEntity(
     vehicleId = vehicleId,
@@ -120,7 +128,7 @@ internal fun DraftItem.toEntity(vehicleId: Long): ScheduleItemEntity = ScheduleI
     intervalMonths = normal.months,
     severeMiles = severe?.miles,
     severeMonths = severe?.months,
-    useSevere = useSevere,
+    useSevere = SevereUse.carried(useSevere, severe, severeOnly),
     ruleOverride = rule?.name,
     tracked = tracked,
     service = service.takeIf { own },
@@ -196,7 +204,10 @@ class ScheduleItems @Inject constructor(private val makers: MakersSchedules, db:
     /** Ticks or unticks every item of the vehicle at once; nothing else on them changes. */
     suspend fun setAllTracked(vehicleId: Long, tracked: Boolean) = schedule.setTrackedFor(vehicleId, tracked)
 
-    /** The one Normal / Severe switch, on every item of the vehicle. */
+    /**
+     * The one Normal / Severe switch: on severe use only the items it changes ([SevereUse], #643), every other item of
+     * the vehicle off. A flag an older version left on an item it changes nothing on is cleared here.
+     */
     suspend fun setSevereUse(vehicleId: Long, on: Boolean) = schedule.setSevereUseFor(vehicleId, on)
 
     /** "Runs mostly on E85", on every item of the vehicle that has an E85 interval. */
@@ -210,8 +221,7 @@ class ScheduleItems @Inject constructor(private val makers: MakersSchedules, db:
         val vehicle = vehicles.byId(vehicleId) ?: return@transaction
         val items = schedule.allFor(vehicleId)
         val severe = use(items.drafts()) == DrivingUse.SEVERE
-        // Every item, as setup's switch does (an open question on #620; addKnown sets only those it changes).
-        schedule.insertAll(missing(vehicle, items).map { it.toDraft(name(it)).copy(useSevere = severe, tracked = false).toEntity(vehicleId) })
+        schedule.insertAll(missing(vehicle, items).map { it.toDraft(name(it)).severeUse(severe).copy(tracked = false).toEntity(vehicleId) })
     }
 
     /**
@@ -230,10 +240,7 @@ class ScheduleItems @Inject constructor(private val makers: MakersSchedules, db:
         val e85 = e85(drafts) == true
         makers.adopt(
             vehicleId,
-            plan.new.map {
-                // Only where severe use changes something (an open question on #620; setup and addMissing set every item).
-                it.toDraft(key = "", list.id).copy(useSevere = severe && (it.severe != null || it.severeOnly), useE85 = e85).toEntity(vehicleId)
-            },
+            plan.new.map { it.toDraft(key = "", list.id).severeUse(severe).copy(useE85 = e85).toEntity(vehicleId) },
             list,
             replaced = plan.doubles.map { it.id }.filter { it in stop },
         )
@@ -278,9 +285,13 @@ class ScheduleItems @Inject constructor(private val makers: MakersSchedules, db:
             return ScheduleTemplates.missing(vehicle.drivetrain, vehicle.fuel, vehicle.unit(), items.map { it.templateKey }).filter { it.key !in covered }
         }
 
-        /** Normal, severe or mixed, over the tracked items severe use changes something on. */
+        /** Normal, severe or mixed, over the tracked items severe use changes something on: as Vehicle details counts ([summary]). */
         fun use(items: List<DraftItem>): DrivingUse =
-            ScheduleSummaries.of(items.filter { it.severe != null || it.severeOnly }.map { it.tracked to it.useSevere }).use
+            ScheduleSummaries.of(items.map { ScheduleSummaries.Item(it.tracked, it.severe, it.severeOnly, it.useSevere) }).use
+
+        /** Vehicle details' line for [items]: how many are tracked, and Normal, Severe or Mixed as the Schedule screen counts ([use]). */
+        fun summary(items: List<ScheduleItemEntity>): ScheduleSummary =
+            ScheduleSummaries.of(items.map { ScheduleSummaries.Item(it.tracked, interval(it.severeMiles, it.severeMonths), it.severeOnly, it.useSevere) })
 
         /** Whether the tracked items with an E85 interval are on it; null when some are and some aren't. */
         fun e85(items: List<DraftItem>): Boolean? =

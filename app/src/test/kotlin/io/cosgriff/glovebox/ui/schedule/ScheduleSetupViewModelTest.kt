@@ -178,11 +178,13 @@ class ScheduleSetupViewModelTest {
     }
 
     @Test
-    fun `severe use switches every item to its severe interval, and choosing an engine resets it`() {
+    fun `severe use switches the items it changes to their severe interval, and choosing an engine resets it`() {
         val (_, vm) = setup(VehicleEntity(vin = null, year = 2016, make = "Toyota", model = "Tacoma", createdOn = ScheduleFixtures.ADDED))
         vm.chooseSevereUse(true)
         assertTrue(vm.severeUse)
-        assertTrue(vm.items!!.all { it.useSevere })
+        // Only the items severe use changes carry it, as the maker's schedule has it (#643); the rest stay on normal use.
+        assertEquals(vm.items!!.map { it.severeChanges }, vm.items!!.map { it.useSevere })
+        assertTrue(vm.items!!.any { !it.severeChanges })
         // Each figure of a severe interval takes over; one it doesn't give stays the normal one (#616).
         vm.items!!.forEach { item ->
             val severe = item.severe ?: return@forEach

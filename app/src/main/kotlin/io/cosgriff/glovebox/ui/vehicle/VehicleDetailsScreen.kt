@@ -134,6 +134,7 @@ import io.cosgriff.glovebox.ui.route
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.cosgriff.glovebox.data.db.DocumentDao
 import io.cosgriff.glovebox.data.db.RecallDao
+import io.cosgriff.glovebox.data.db.ScheduleItems
 import io.cosgriff.glovebox.data.db.TorqueDao
 import io.cosgriff.glovebox.data.db.VehicleDao
 import io.cosgriff.glovebox.data.db.VehicleEntity
@@ -146,7 +147,6 @@ import io.cosgriff.glovebox.domain.ClusterSwap
 import io.cosgriff.glovebox.domain.OpenRecalls
 import io.cosgriff.glovebox.domain.Recalls
 import io.cosgriff.glovebox.domain.Sale
-import io.cosgriff.glovebox.domain.ScheduleSummaries
 import io.cosgriff.glovebox.domain.ScheduleSummary
 import io.cosgriff.glovebox.domain.VehicleText
 import io.cosgriff.glovebox.domain.BodyStyles
@@ -259,7 +259,7 @@ class VehicleDetailsViewModel @Inject constructor(
         val items = log.items
         VehicleDetails(
             vehicle = vehicle,
-            schedule = items.takeIf { it.isNotEmpty() }?.let { all -> ScheduleSummaries.of(all.map { it.tracked to it.useSevere }) },
+            schedule = items.takeIf { it.isNotEmpty() }?.let(ScheduleItems::summary),
             recalls = if (vehicle.recallsCheckedOn == null) null else Recalls.open(list.map { it.toStored() }),
             torqueSpecs = specs.size,
             documentCount = docs.size,

@@ -21,14 +21,26 @@ class VehicleDetailsTest {
     }
 
     @Test
-    fun `schedule summary counts tracked items and how they are driven`() {
-        val normal = ScheduleSummaries.of(listOf(true to false, true to false, false to true))
-        assertEquals(ScheduleSummary(tracked = 2, severe = 0), normal)
+    fun `schedule summary counts tracked items, and how they are driven over the items severe use changes`() {
+        val oil = ScheduleSummaries.Item(tracked = true, severe = Interval(5_000, null), severeOnly = false, useSevere = false)
+        val diff = ScheduleSummaries.Item(tracked = true, severe = null, severeOnly = true, useSevere = false)
+        val rotation = ScheduleSummaries.Item(tracked = true, severe = null, severeOnly = false, useSevere = false)
+        val untracked = oil.copy(tracked = false, useSevere = true)
+
+        val normal = ScheduleSummaries.of(listOf(oil, diff, rotation, untracked))
+        assertEquals(ScheduleSummary(tracked = 3, changed = 2, severe = 0), normal)
         assertEquals(DrivingUse.NORMAL, normal.use)
-        assertEquals(DrivingUse.SEVERE, ScheduleSummaries.of(listOf(true to true, true to true)).use)
-        assertEquals(DrivingUse.MIXED, ScheduleSummaries.of(listOf(true to true, true to false)).use)
-        // Nothing tracked reads as normal driving rather than "all severe".
-        assertEquals(DrivingUse.NORMAL, ScheduleSummaries.of(listOf(false to true)).use)
+        // Severe when every item it changes is on it; an item it changes nothing on stays on normal use (#643).
+        val severe = ScheduleSummaries.of(listOf(oil.copy(useSevere = true), diff.copy(useSevere = true), rotation, untracked))
+        assertEquals(ScheduleSummary(tracked = 3, changed = 2, severe = 2), severe)
+        assertEquals(DrivingUse.SEVERE, severe.use)
+        assertEquals(DrivingUse.MIXED, ScheduleSummaries.of(listOf(oil.copy(useSevere = true), diff, rotation)).use)
+        // A flag left on an item severe use changes nothing on is no part of it, either way.
+        assertEquals(DrivingUse.NORMAL, ScheduleSummaries.of(listOf(oil, diff, rotation.copy(useSevere = true))).use)
+        assertEquals(DrivingUse.SEVERE, ScheduleSummaries.of(listOf(oil.copy(useSevere = true), diff.copy(useSevere = true), rotation.copy(useSevere = true))).use)
+        // Nothing tracked, or nothing severe use changes, reads as normal driving rather than "all severe".
+        assertEquals(DrivingUse.NORMAL, ScheduleSummaries.of(listOf(untracked)).use)
+        assertEquals(DrivingUse.NORMAL, ScheduleSummaries.of(listOf(rotation.copy(useSevere = true))).use)
     }
 
     @Test

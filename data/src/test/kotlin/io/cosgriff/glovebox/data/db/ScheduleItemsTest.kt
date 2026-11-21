@@ -77,7 +77,13 @@ class ScheduleItemsTest {
     private suspend fun rows(id: Long) = schedule.allFor(id)
     private fun typicalName(t: ScheduleTemplateItem) = "Typical ${t.key}"
 
-    /** The typical list as setup saves it. */
+    /** Whether severe use changes anything on a saved row: a severe figure, or a job only for severe use (#643). */
+    private fun ScheduleItemEntity.severeChanges() = severeMiles != null || severeMonths != null || severeOnly
+
+    /** Both summaries: Vehicle details' line and the Schedule screen's switch. */
+    private suspend fun uses(id: Long) = ScheduleItems.summary(rows(id)).use to ScheduleItems.use(rows(id).mapNotNull { it.toDraft(null) })
+
+    /** The typical list as setup saves it; on severe use, every draft says so, as setup's switch could hand them. */
     private suspend fun setUpTypical(id: Long, severe: Boolean = false) {
         val drafts = ScheduleItems.typicalDrafts(vehicle(id), ::typicalName).map { it.copy(useSevere = severe) }
         assertTrue(items.setUp(id, drafts, list = null))
@@ -193,18 +199,26 @@ class ScheduleItemsTest {
     }
 
     @Test
-    fun `severe use is set on every item of the vehicle, and E85 only on items with an E85 interval`() = runBlocking {
+    fun `the Normal - Severe switch is on only for the items it changes, and E85 only on items with an E85 interval`() = runBlocking {
         val car = db.vehicles().insert(truck())
         val other = db.vehicles().insert(truck())
         items.setUp(car, ScheduleItems.drafts(list, vehicle(car)), list)
         items.setUp(other, ScheduleItems.drafts(list, vehicle(other)), list)
+        // A flag an older version left on an item severe use changes nothing on: neither summary counts it.
+        schedule.insertAll(listOf(ImportedScheduleItem("Grease hitch", Interval(3_000, null)).toEntity(car).copy(useSevere = true)))
+        assertEquals(DrivingUse.NORMAL to DrivingUse.NORMAL, uses(car))
 
         items.setSevereUse(car, true)
-        assertTrue(rows(car).all { it.useSevere })
-        assertEquals(DrivingUse.SEVERE, ScheduleItems.use(rows(car).mapNotNull { it.toDraft(null) }))
+        val (changed, unchanged) = rows(car).partition { it.severeChanges() }
+        assertEquals(setOf("Replace engine oil", "Replace differential oil"), changed.map { it.name }.toSet())
+        assertTrue(changed.all { it.useSevere })
+        // Left on normal use, the old flag cleared with it.
+        assertTrue(unchanged.none { it.useSevere })
+        assertEquals(DrivingUse.SEVERE to DrivingUse.SEVERE, uses(car))
         assertTrue(rows(other).none { it.useSevere })
         items.setSevereUse(car, false)
         assertTrue(rows(car).none { it.useSevere })
+        assertEquals(DrivingUse.NORMAL to DrivingUse.NORMAL, uses(car))
 
         items.setE85Use(car, true)
         val (fuelled, plain) = rows(car).partition { it.e85Miles != null || it.e85Months != null }
@@ -234,8 +248,9 @@ class ScheduleItemsTest {
         assertEquals(missing.size, added.size)
         assertTrue(added.none { it.tracked })
         assertEquals(missing.map { "Typical ${it.key}" }.toSet(), added.map { it.name }.toSet())
-        // Every one of them, whether or not severe use changes its interval (#620's open question).
-        assertTrue(added.all { it.useSevere })
+        // On severe use like the schedule, but only those it changes (#643).
+        assertTrue(added.all { it.useSevere == it.severeChanges() })
+        assertTrue(added.any { it.useSevere } && added.any { !it.useSevere })
         assertEquals(emptyList<Any>(), ScheduleItems.missing(vehicle(car), rows(car)))
     }
 
@@ -267,20 +282,30 @@ class ScheduleItemsTest {
     }
 
     @Test
-    fun `on severe use the maker's items are on severe use only where it changes something, and on E85 only where the schedule is`() = runBlocking {
+    fun `on severe use every path puts it only on the items it changes, so both summaries say Severe`() = runBlocking {
         val car = db.vehicles().insert(truck())
         setUpTypical(car, severe = true)
-        assertEquals(DrivingUse.SEVERE, ScheduleItems.use(rows(car).mapNotNull { it.toDraft(null) }))
+        assertTrue(rows(car).all { it.useSevere == it.severeChanges() })
+        assertFalse(rows(car).first { it.templateKey == "rotation" }.useSevere)
+        assertEquals(DrivingUse.SEVERE to DrivingUse.SEVERE, uses(car))
 
         items.takeUpMakers(car, stop = emptySet())
 
         val taken = rows(car).filter { it.knownList == list.id }.associateBy { it.name }
         assertTrue(taken.getValue("Replace engine oil").useSevere)
         assertTrue(taken.getValue("Replace differential oil").useSevere)
-        // No severe figure: left on normal (#620's open question; setup and the missing items set every one).
         assertFalse(taken.getValue("Rotate tires").useSevere)
         // Nothing on the schedule said E85, so nothing is assumed.
         assertTrue(taken.values.none { it.useE85 })
+
+        // The editor's save, and a new item of the owner's own, with no severe interval to be on.
+        val rotation = rows(car).first { it.templateKey == "rotation" }
+        items.edit(rotation.id, rotation.toDraft(null)!!.copy(useSevere = true))
+        items.add(car, DraftItem.blank("new", DistanceUnit.MILES).copy(name = "Grease hitch", useSevere = true))
+
+        assertTrue(rows(car).all { it.useSevere == it.severeChanges() })
+        // Where Vehicle details once said Mixed and Schedule said Severe (#643).
+        assertEquals(DrivingUse.SEVERE to DrivingUse.SEVERE, uses(car))
     }
 
     @Test
@@ -337,12 +362,12 @@ class ScheduleItemsTest {
     @Test
     fun `an import planned before a snooze and an edit writes only what the file says over them`() = runBlocking {
         val car = db.vehicles().insert(hatch())
-        schedule.insertAll(listOf(ScheduleItemEntity(vehicleId = car, name = "OIL CHANGE", intervalMiles = 5_000, intervalMonths = 6, knownList = "madeup-list")))
+        schedule.insertAll(listOf(ScheduleItemEntity(vehicleId = car, name = "OIL CHANGE", intervalMiles = 5_000, intervalMonths = 6, severeMiles = 2_500, knownList = "madeup-list")))
         val preview = importPreview(car)
         val oil = rows(car).single().id
         assertEquals(listOf(oil), preview.differs.map { it.second.id })
 
-        // Between the preview and Import: a snooze from the notification, the item unticked and put on severe use.
+        // Between the preview and Import: a snooze from the notification, the item unticked and put on severe use, which changes it.
         val snooze = LocalDate.of(2026, 12, 1)
         schedule.setSnooze(oil, 61_000, snooze)
         items.setTracked(oil, false)

@@ -450,7 +450,11 @@ interface ScheduleDao {
     @Query("UPDATE schedule_items SET tracked = :tracked WHERE vehicleId = :vehicleId")
     suspend fun setTrackedFor(vehicleId: Long, tracked: Boolean)
 
-    @Query("UPDATE schedule_items SET useSevere = :on WHERE vehicleId = :vehicleId")
+    /** On only for items severe use changes, a severe figure or a severe-only job, as `SevereUse.carried` has it (#643); off on every other. */
+    @Query(
+        "UPDATE schedule_items SET useSevere = (:on AND (severeMiles IS NOT NULL OR severeMonths IS NOT NULL OR severeOnly)) " +
+            "WHERE vehicleId = :vehicleId",
+    )
     suspend fun setSevereUseFor(vehicleId: Long, on: Boolean)
 
     /** Only items with an E85 interval: on any other, the switch changes nothing and stays off. */

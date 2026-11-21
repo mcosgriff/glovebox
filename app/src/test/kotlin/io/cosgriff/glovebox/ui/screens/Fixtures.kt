@@ -495,7 +495,7 @@ object Fixtures {
 
     val vehicleDetails = VehicleDetails(
         vehicle = truck,
-        schedule = ScheduleSummary(tracked = tracked.size, severe = 0),
+        schedule = ScheduleSummary(tracked = tracked.size, changed = templates.count { it.key !in untracked && it.severe != null }, severe = 0),
         recalls = OpenRecalls(1, "Fuel pump"),
         torqueSpecs = 3,
         documentCount = 2,
