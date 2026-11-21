@@ -43,10 +43,11 @@ private val exact = RoborazziOptions(
 )
 
 /**
- * For a sheet or dialog: a pixel may be one step out of 255 in a channel, and no more. Those shots blend
- * translucent windows (a scrim, a dim, rounded corners) over the page, and that blend rounds differently
- * on a Mac than on CI's Linux, so the same code drew references one step apart on the two. Anything
- * a change could make, such as a token moved by one tone, is many steps.
+ * For a sheet or dialog, or a screen with something translucent on it: a pixel may be one step out of 255
+ * in a channel, and no more. Those shots blend translucent windows (a scrim, a dim, rounded corners) or a
+ * shadow over the page, and that blend rounds differently on a Mac than on CI's Linux, so the same code
+ * drew references one step apart on the two. Anything a change could make, such as a token moved by one
+ * tone, is many steps.
  */
 private val exactBut1 = RoborazziOptions(
     compareOptions = RoborazziOptions.CompareOptions(imageComparator = WithinOneStep, changeThreshold = 0f),
@@ -116,9 +117,10 @@ const val PHONE = "w411dp-h1100dp-xhdpi"
 
 /**
  * Draws [content] as the app shows a screen: in its theme, on the page colour, with the text colour the
- * nav host's `Scaffold` gives every screen. Compares it with the reference `src/test/screenshots/<name>_<shade>.png`.
+ * nav host's `Scaffold` gives every screen. Compares it with the reference `src/test/screenshots/<name>_<shade>.png`:
+ * exactly, unless [withinOneStep], for a screen whose translucent element blends as a sheet does ([exactBut1]).
  */
-fun ComposeContentTestRule.shoot(name: String, shade: Shade, content: @Composable () -> Unit) {
+fun ComposeContentTestRule.shoot(name: String, shade: Shade, withinOneStep: Boolean = false, content: @Composable () -> Unit) {
     setContent {
         GloveboxTheme(shade.mode) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { content() }
@@ -126,7 +128,7 @@ fun ComposeContentTestRule.shoot(name: String, shade: Shade, content: @Composabl
     }
     // Accessibility first: a finding says what is wrong, where an image that differs only says that it does.
     onRoot().checkRoboAccessibility(accessibility)
-    onRoot().captureRoboImage("src/test/screenshots/${name}_${shade.name.lowercase()}.png", roborazziOptions = exact)
+    onRoot().captureRoboImage("src/test/screenshots/${name}_${shade.name.lowercase()}.png", roborazziOptions = if (withinOneStep) exactBut1 else exact)
 }
 
 /** A picture drawn without Compose, such as a page of the PDF report, compared exactly with `src/test/screenshots/<name>.png`. */
