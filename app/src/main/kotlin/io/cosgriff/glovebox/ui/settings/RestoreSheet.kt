@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -126,7 +128,7 @@ class RestoreViewModel @Inject constructor(private val picker: RestorePicker, pr
     val picked = picker.picked
     val problem = picker.problem
 
-    var password by mutableStateOf("")
+    val password = TextFieldState()
 
     /** Set once the password has opened the file. */
     var summary by mutableStateOf<BackupSummary?>(null)
@@ -147,7 +149,7 @@ class RestoreViewModel @Inject constructor(private val picker: RestorePicker, pr
     fun pick() = picker.pick()
 
     fun close() {
-        password = ""
+        password.clearText()
         summary = null
         error = null
         picker.clear()
@@ -161,7 +163,7 @@ class RestoreViewModel @Inject constructor(private val picker: RestorePicker, pr
         error = null
         viewModelScope.launch {
             try {
-                summary = restorer.inspect(backup.file, password.toCharArray())
+                summary = restorer.inspect(backup.file, password.text.toString().toCharArray())
                 replaces = restorer.hasData()
             } catch (e: BackupException) {
                 error = e.message()
@@ -179,7 +181,7 @@ class RestoreViewModel @Inject constructor(private val picker: RestorePicker, pr
         error = null
         viewModelScope.launch {
             try {
-                val done = restorer.restore(backup.file, password.toCharArray()) { n, total -> progress = if (total == 0) 1f else n.toFloat() / total }
+                val done = restorer.restore(backup.file, password.text.toString().toCharArray()) { n, total -> progress = if (total == 0) 1f else n.toFloat() / total }
                 progress = null
                 close()
                 onDone(done)
@@ -224,7 +226,6 @@ fun RestoreSheet(onRestored: (BackupSummary) -> Unit, vm: RestoreViewModel = hil
             PasswordField(
                 stringResource(R.string.backup_password),
                 vm.password,
-                { vm.password = it },
                 show,
                 { show = !show },
                 stringResource(if (show) R.string.restore_hide_password else R.string.restore_show_password),
@@ -273,7 +274,7 @@ fun RestoreSheet(onRestored: (BackupSummary) -> Unit, vm: RestoreViewModel = hil
             SheetActions(
                 onCancel = vm::close,
                 onConfirm = { if (summary == null) vm.open() else vm.restore(onRestored) },
-                enabled = if (summary == null) vm.password.isNotEmpty() && !busy else confirmed && !busy,
+                enabled = if (summary == null) vm.password.text.isNotEmpty() && !busy else confirmed && !busy,
                 cancelEnabled = vm.progress == null,
                 colors = if (summary != null && vm.replaces) ButtonDefaults.buttonColors(containerColor = scheme.error, contentColor = scheme.onError) else ButtonDefaults.buttonColors(),
             ) {

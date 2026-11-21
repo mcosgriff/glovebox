@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -102,14 +104,15 @@ private fun YearsSlider(years: Int?, most: Int, first: LocalDate, onYears: (Int?
         pluralStringResource(R.plurals.chart_range_last, shown, shown.asNumber())
     }
     val name = stringResource(R.string.chart_range)
+    // The years shown come from the screen, so the slider only reports a move and is set back to [shown].
+    // Stops at each whole year between the two ends; a new range (more readings) makes a new state.
+    val state = remember(most) { SliderState(shown.toFloat(), steps = most - 2, trackRange = 1f..most.toFloat()) }
+    state.value = shown.toFloat()
     Column {
         Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         Slider(
-            value = shown.toFloat(),
+            state = state,
             onValueChange = { v -> v.roundToInt().let { onYears(if (it >= most) null else it) } },
-            valueRange = 1f..most.toFloat(),
-            // Stops at each whole year between the two ends.
-            steps = most - 2,
             modifier = Modifier.semantics {
                 contentDescription = name
                 stateDescription = label

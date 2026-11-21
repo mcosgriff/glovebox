@@ -1,5 +1,6 @@
 package io.cosgriff.glovebox.ui.components
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -26,11 +27,11 @@ class PasswordFieldTest {
 
     @Test
     fun `a password is hidden until the eye shows it`() {
-        var value by mutableStateOf("")
+        val state = TextFieldState()
         var show by mutableStateOf(false)
-        compose.draw { PasswordField("Backup password", value, onChange = { value = it }, show = show, onToggleShow = { show = !show }, toggleLabel = "Show password", error = true) }
+        compose.draw { PasswordField("Backup password", state, show = show, onToggleShow = { show = !show }, toggleLabel = "Show password", error = true) }
         compose.onNode(hasSetTextAction()).performTextInput("made-up secret")
-        assertEquals("made-up secret", value)
+        assertEquals("made-up secret", state.text.toString())
         // Marked a password for accessibility and autofill whether shown or not.
         compose.onNode(hasSetTextAction()).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
         compose.onNodeWithContentDescription("Show password").performClick()

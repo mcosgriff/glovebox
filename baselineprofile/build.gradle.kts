@@ -17,7 +17,7 @@ plugins {
 
 android {
     namespace = "io.cosgriff.glovebox.baselineprofile"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
         // Generation needs API 28 or later; collecting on an emulator needs 33 (no root).

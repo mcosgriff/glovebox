@@ -19,7 +19,7 @@ val appVersionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
 
 android {
     namespace = "io.cosgriff.glovebox"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
         // Never change after the first release — Obtainium/Android treat a new ID as a new app.

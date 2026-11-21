@@ -1,6 +1,7 @@
 package io.cosgriff.glovebox.ui.settings
 
 import android.net.Uri
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import io.cosgriff.glovebox.R
 import io.cosgriff.glovebox.data.backup.BackupRestorer
 import io.cosgriff.glovebox.data.backup.BackupSummary
@@ -65,9 +66,9 @@ class RestoreViewModelTest {
         assertTrue(copy.file.readBytes().contentEquals(source.readBytes()))
 
         val vm = RestoreViewModel(picker, restorer)
-        vm.password = "pw"
+        vm.password.setTextAndPlaceCursorAtEnd("pw")
         vm.close()
-        assertEquals("", vm.password)
+        assertEquals("", vm.password.text.toString())
         assertNull(picker.picked.value)
         assertFalse(copy.file.exists())
     }
@@ -87,13 +88,13 @@ class RestoreViewModelTest {
         picked(backup("correct horse"))
         val vm = RestoreViewModel(picker, restorer)
 
-        vm.password = "wrong"
+        vm.password.setTextAndPlaceCursorAtEnd("wrong")
         vm.open()
         vm.opened()
         assertEquals(res.getString(R.string.restore_wrong_password), vm.error)
         assertNull(vm.summary)
 
-        vm.password = "correct horse"
+        vm.password.setTextAndPlaceCursorAtEnd("correct horse")
         vm.open()
         vm.opened()
         assertNull(vm.error)
@@ -107,7 +108,7 @@ class RestoreViewModelTest {
     fun `something that isn't a backup is called that`() = runTest {
         picked(File(g.context.filesDir, "notes.txt").apply { writeText("Just some notes, nothing to do with Glovebox.") })
         val vm = RestoreViewModel(picker, restorer)
-        vm.password = "pw"
+        vm.password.setTextAndPlaceCursorAtEnd("pw")
         vm.open()
         vm.opened()
         assertEquals(res.getString(R.string.restore_not_a_backup), vm.error)
@@ -119,7 +120,7 @@ class RestoreViewModelTest {
         val whole = backup("pw").readBytes()
         picked(File(g.context.filesDir, "short.glovebox").apply { writeBytes(whole.copyOf(whole.size - 40)) })
         val vm = RestoreViewModel(picker, restorer)
-        vm.password = "pw"
+        vm.password.setTextAndPlaceCursorAtEnd("pw")
         var done: BackupSummary? = null
         vm.restore { done = it }
         eventually { vm.progress == null }
@@ -135,7 +136,7 @@ class RestoreViewModelTest {
         g.vehicle(model = "Added since")
         picked(file)
         val vm = RestoreViewModel(picker, restorer)
-        vm.password = "pw"
+        vm.password.setTextAndPlaceCursorAtEnd("pw")
         vm.open()
         vm.opened()
         assertEquals(1, vm.summary!!.vehicles)
@@ -147,7 +148,7 @@ class RestoreViewModelTest {
         assertEquals(listOf("In the backup"), g.db.vehicles().all().map { it.model })
         assertNull(vm.progress)
         assertNull(vm.summary)
-        assertEquals("", vm.password)
+        assertEquals("", vm.password.text.toString())
         assertNull(picker.picked.value)
     }
 

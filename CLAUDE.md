@@ -145,7 +145,7 @@ Each has an ADR in `docs/adr/` with its reasons and the options turned down; rea
   git-ignored `assets/adi-registration.properties`) is built locally and uploaded to the console only, never
   published; releases carry nothing for verification.
 - **IDE is Android Studio.** Keep AGP current (Studio's Upgrade Assistant); no IntelliJ IDEA constraint.
-- minSdk 29, targetSdk 37, compileSdk 37, JDK 17, Kotlin + Compose + Material 3, Hilt (KSP), Navigation 3
+- minSdk 29, targetSdk 37, compileSdk 37.1 (#636), JDK 17, Kotlin + Compose + Material 3, Hilt (KSP), Navigation 3
   (#237) with `@Serializable` routes that are `NavKey`s. Dynamic color is off; use the theme tokens.
 
 ## Design tokens (from the canvas)

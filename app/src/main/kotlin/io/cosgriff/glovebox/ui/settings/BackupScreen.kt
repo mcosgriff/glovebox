@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
@@ -83,8 +85,8 @@ class BackupViewModel @Inject constructor(
         private set
 
     // Held only while this screen is open, and never written anywhere.
-    var password by mutableStateOf("")
-    var confirm by mutableStateOf("")
+    val password = TextFieldState()
+    val confirm = TextFieldState()
 
     /** Fraction done while a backup is being written; null when idle. */
     var progress by mutableStateOf<Float?>(null)
@@ -92,10 +94,10 @@ class BackupViewModel @Inject constructor(
     var failed by mutableStateOf(false)
         private set
 
-    val strength: PasswordStrength get() = BackupRules.strength(password)
-    val matches: Boolean get() = password == confirm
+    val strength: PasswordStrength get() = BackupRules.strength(password.text.toString())
+    val matches: Boolean get() = password.text.contentEquals(confirm.text)
     // Any password the user chooses is accepted; an empty one would be no protection at all.
-    val canCreate: Boolean get() = password.isNotEmpty() && matches && progress == null && (contents?.vehicles ?: 0) > 0
+    val canCreate: Boolean get() = password.text.isNotEmpty() && matches && progress == null && (contents?.vehicles ?: 0) > 0
 
     init {
         viewModelScope.launch { contents = writer.contents() }
@@ -111,7 +113,7 @@ class BackupViewModel @Inject constructor(
         if (!canCreate) return
         failed = false
         progress = 0f
-        val secret = password.toCharArray()
+        val secret = password.text.toString().toCharArray()
         val today = LocalDate.now()
         viewModelScope.launch {
             val file = saver.newFile()
@@ -126,8 +128,8 @@ class BackupViewModel @Inject constructor(
                 secret.fill('\u0000')
             }
             progress = null
-            password = ""
-            confirm = ""
+            password.clearText()
+            confirm.clearText()
             saver.save(file, BackupRules.fileName(today, BackupFormat.FILE_EXTENSION), BackupFormat.MIME_TYPE, AppText.res.getString(R.string.backup_saved)) {
                 repo.setLastBackup(today)
             }
@@ -176,28 +178,27 @@ fun BackupScreen(onBack: () -> Unit, onRestore: () -> Unit, vm: BackupViewModel 
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                PasswordField(stringResource(R.string.backup_password), vm.password, { vm.password = it }, show, { show = !show }, toggle, ImeAction.Next)
-                StrengthMeter(vm.strength, typed = vm.password.isNotEmpty())
+                PasswordField(stringResource(R.string.backup_password), vm.password, show, { show = !show }, toggle, ImeAction.Next)
+                StrengthMeter(vm.strength, typed = vm.password.text.isNotEmpty())
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 PasswordField(
                     stringResource(R.string.backup_confirm_password),
                     vm.confirm,
-                    { vm.confirm = it },
                     show,
                     { show = !show },
                     toggle,
                     ImeAction.Done,
-                    error = vm.confirm.isNotEmpty() && !vm.matches,
+                    error = vm.confirm.text.isNotEmpty() && !vm.matches,
                 )
                 Text(
-                    if (vm.confirm.isNotEmpty() && !vm.matches) {
+                    if (vm.confirm.text.isNotEmpty() && !vm.matches) {
                         stringResource(R.string.backup_mismatch)
                     } else {
                         stringResource(R.string.backup_cant_recover_store)
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (vm.confirm.isNotEmpty() && !vm.matches) scheme.error else scheme.onSurfaceVariant,
+                    color = if (vm.confirm.text.isNotEmpty() && !vm.matches) scheme.error else scheme.onSurfaceVariant,
                 )
             }
 

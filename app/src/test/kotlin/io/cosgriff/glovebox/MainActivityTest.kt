@@ -2,7 +2,10 @@ package io.cosgriff.glovebox
 
 import android.Manifest
 import android.content.Intent
+import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
+import androidx.core.view.children
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -162,5 +165,16 @@ class MainActivityTest {
         val activity = launch(launcher)
         assertFalse(activity.isFinishing)
         compose.waitForText(string(R.string.garage_title))
+    }
+
+    @Test
+    fun `a tap makes no click sound, as before Compose played one (#636)`() {
+        val activity = launch()
+        compose.waitForText(string(R.string.welcome_title))
+        // Compose plays its click through the view it draws in, which stays quiet when the theme says so.
+        fun all(view: View): Sequence<View> = sequenceOf(view) + ((view as? ViewGroup)?.children?.flatMap(::all) ?: emptySequence())
+        val drawnIn = all(activity.window.decorView).filter { it.javaClass.simpleName == "AndroidComposeView" }.toList()
+        assertTrue(drawnIn.isNotEmpty())
+        assertTrue(drawnIn.none { it.isSoundEffectsEnabled })
     }
 }

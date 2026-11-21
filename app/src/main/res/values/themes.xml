@@ -2,6 +2,9 @@
     <!-- Compose draws everything; this only sets the window background before first frame. -->
     <style name="Theme.Glovebox" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/ground</item>
+        <!-- No click sound on a tap, as before Compose 1.13 made it play one through the view (#636). Every view in
+             the app, the windows of dialogs, sheets and menus too, reads it from here. -->
+        <item name="android:soundEffectsEnabled">false</item>
     </style>
     <color name="ground">#F4F3EF</color>
     <color name="launcher_background">#C2410C</color>

@@ -1,6 +1,7 @@
 package io.cosgriff.glovebox.ui.settings
 
 import android.net.Uri
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -125,7 +126,7 @@ class BackupScreenTest {
         open.performClick()
         compose.waitForText(text(R.string.restore_wrong_password))
 
-        vm.password = "pw"
+        vm.password.setTextAndPlaceCursorAtEnd("pw")
         open.performClick()
         compose.waitForText(text(R.string.restore_replaces))
         val replace = compose.onNodeWithText(text(R.string.restore_replace))
