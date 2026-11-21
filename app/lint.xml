@@ -7,15 +7,4 @@
     <issue id="ObsoleteSdkInt">
         <ignore path="src/main/res/mipmap-anydpi-v26" />
     </issue>
-    <!--
-        GradleDependency runs only in the weekly newer-versions.yml, which keeps an issue open listing what is
-        newer (#639); a PR's lint skips it. One upgrade is a migration, not a version bump, with an issue of its
-        own, so it is kept out of that list. Anything else newer (a 1.6.x CameraX, any other library) is listed.
-        Remove an ignore in the PR that does its migration.
-        - CameraX 1.7, #637: moves camera2 onto camera2-pipe, brings Guava into the APK (R8 then needs a rule for
-          j2objc) and turns ImageProxy into Kotlin properties.
-    -->
-    <issue id="GradleDependency">
-        <ignore regexp="androidx\.camera:camera-[a-z0-9]+ than 1\.6\.2 is available: 1\.7\." />
-    </issue>
 </lint>

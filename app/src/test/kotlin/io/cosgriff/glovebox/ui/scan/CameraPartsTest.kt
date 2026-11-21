@@ -34,16 +34,15 @@ class CameraPartsTest {
     /** A camera frame of [w] x [h] grey pixels, each row padded to [stride] bytes, turned [rotation] degrees. */
     private class Frame(private val pixels: ByteArray, private val w: Int, private val h: Int, private val stride: Int, private val rotation: Int) : ImageProxy {
         private val plane: ImageProxy.PlaneProxy = object : ImageProxy.PlaneProxy {
-            private val buffer: ByteBuffer = ByteBuffer.wrap(ByteArray(stride * h).also { padded ->
+            override val buffer: ByteBuffer = ByteBuffer.wrap(ByteArray(stride * h).also { padded ->
                 for (row in 0 until h) {
                     System.arraycopy(pixels, row * w, padded, row * stride, w)
                     // Padding that must never be read as picture.
                     for (x in w until stride) padded[row * stride + x] = 99
                 }
             })
-            override fun getRowStride(): Int = stride
-            override fun getPixelStride(): Int = 1
-            override fun getBuffer(): ByteBuffer = buffer
+            override val rowStride: Int = stride
+            override val pixelStride: Int = 1
         }
         private val info: ImageInfo = object : ImageInfo {
             override fun getTagBundle(): TagBundle = TagBundle.emptyBundle()
@@ -52,11 +51,11 @@ class CameraPartsTest {
             override fun populateExifData(exifBuilder: ExifData.Builder) = Unit
         }
         override fun close() = Unit
-        override fun getCropRect(): Rect = Rect(0, 0, w, h)
+        override val cropRect: Rect = Rect(0, 0, w, h)
         override fun setCropRect(rect: Rect?) = Unit
-        override fun getFormat(): Int = 35
-        override fun getHeight(): Int = h
-        override fun getWidth(): Int = w
+        override val format: Int = 35
+        override val height: Int = h
+        override val width: Int = w
         override fun getPlanes(): Array<ImageProxy.PlaneProxy> = arrayOf(plane)
         override fun getImageInfo(): ImageInfo = info
         override fun getImage(): Image? = null
