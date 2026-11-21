@@ -1,6 +1,7 @@
 package io.cosgriff.glovebox.ui.settings
 
 import android.net.Uri
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import io.cosgriff.glovebox.R
 import io.cosgriff.glovebox.data.backup.BackupFormat
 import io.cosgriff.glovebox.data.backup.BackupWriter
@@ -51,8 +52,8 @@ class BackupViewModelTest {
     fun `nothing to back up until there is a vehicle`() = runTest {
         val vm = vm()
         assertEquals(0, vm.contents!!.vehicles)
-        vm.password = "correct horse"
-        vm.confirm = "correct horse"
+        vm.password.setTextAndPlaceCursorAtEnd("correct horse")
+        vm.confirm.setTextAndPlaceCursorAtEnd("correct horse")
         assertFalse(vm.canCreate)
     }
 
@@ -63,12 +64,12 @@ class BackupViewModelTest {
         assertEquals(1, vm.contents!!.vehicles)
         assertFalse("an empty password protects nothing", vm.canCreate)
 
-        vm.password = "a"
+        vm.password.setTextAndPlaceCursorAtEnd("a")
         assertEquals(PasswordStrength.WEAK, vm.strength)
         assertFalse(vm.matches)
         assertFalse(vm.canCreate)
 
-        vm.confirm = "a"
+        vm.confirm.setTextAndPlaceCursorAtEnd("a")
         assertTrue(vm.matches)
         assertTrue("a weak password is advice, not a gate", vm.canCreate)
         assertEquals(BackupRules.strength("a"), vm.strength)
@@ -79,15 +80,15 @@ class BackupViewModelTest {
         g.vehicle()
         saver.attach(launcher)
         val vm = vm()
-        vm.password = "correct horse battery"
-        vm.confirm = "correct horse battery"
+        vm.password.setTextAndPlaceCursorAtEnd("correct horse battery")
+        vm.confirm.setTextAndPlaceCursorAtEnd("correct horse battery")
         vm.create()
         eventually { asked.isNotEmpty() }
 
         val today = LocalDate.now()
         assertEquals(listOf(BackupFormat.MIME_TYPE to BackupRules.fileName(today, BackupFormat.FILE_EXTENSION)), asked)
-        assertEquals("the password is let go once the file is written", "", vm.password)
-        assertEquals("", vm.confirm)
+        assertEquals("the password is let go once the file is written", "", vm.password.text.toString())
+        assertEquals("", vm.confirm.text.toString())
         assertNull(vm.progress)
         assertFalse(vm.failed)
         assertNull("not saved yet, so not dated", g.settings.settings.first().lastBackupOn)
@@ -107,8 +108,8 @@ class BackupViewModelTest {
         g.vehicle()
         saver.attach(launcher)
         val vm = vm()
-        vm.password = "pw"
-        vm.confirm = "pw"
+        vm.password.setTextAndPlaceCursorAtEnd("pw")
+        vm.confirm.setTextAndPlaceCursorAtEnd("pw")
         vm.create()
         eventually { asked.isNotEmpty() }
         saver.onDestination(null)
@@ -121,10 +122,10 @@ class BackupViewModelTest {
     fun `with no save as to hand the file to, it is deleted and nothing is dated`() = runTest {
         g.vehicle()
         val vm = vm()
-        vm.password = "pw"
-        vm.confirm = "pw"
+        vm.password.setTextAndPlaceCursorAtEnd("pw")
+        vm.confirm.setTextAndPlaceCursorAtEnd("pw")
         vm.create()
-        eventually { vm.progress == null && vm.password.isEmpty() }
+        eventually { vm.progress == null && vm.password.text.isEmpty() }
         assertTrue(File(g.context.cacheDir, "export").listFiles().orEmpty().isEmpty())
         assertNull(g.settings.settings.first().lastBackupOn)
     }

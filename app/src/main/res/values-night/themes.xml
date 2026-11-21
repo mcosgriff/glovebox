@@ -1,6 +1,8 @@
 <resources>
     <style name="Theme.Glovebox" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/ground</item>
+        <!-- As in values/themes.xml: no click sound (#636). -->
+        <item name="android:soundEffectsEnabled">false</item>
     </style>
     <color name="ground">#121416</color>
     <color name="shortcut_background">#3A2418</color>
