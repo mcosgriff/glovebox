@@ -18,6 +18,11 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Each job's own Gradle home: the runners' default one is shared by every job, and Gradle can't lock it between
+# containers, so jobs side by side would fail.
+env:
+  GRADLE_USER_HOME: /home/runner/.gradle
+
 jobs:
   # The checks that must pass to merge run as three jobs side by side (unit tests, lint, the release
   # build), so a run takes as long as the slowest of them rather than all of them in a row. `build`

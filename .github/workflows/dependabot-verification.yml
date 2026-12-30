@@ -26,6 +26,11 @@ concurrency:
   group: dependabot-verification-${{ github.head_ref }}
   cancel-in-progress: true
 
+# Each job's own Gradle home: the runners' default one is shared by every job, and Gradle can't lock it between
+# containers, so jobs side by side would fail.
+env:
+  GRADLE_USER_HOME: /home/runner/.gradle
+
 jobs:
   regenerate:
     if: github.event.pull_request.user.login == 'dependabot[bot]'
