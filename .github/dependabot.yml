@@ -2,9 +2,18 @@ version: 2
 updates:
   - package-ecosystem: gradle
     directory: "/"
+    # Monthly: every Gradle update means new verification metadata and, often, keys to check by hand.
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 10
+    ignore:
+      # The SDK jars must be the versions Robolectric's DefaultSdkProvider names, so they move by hand,
+      # with Robolectric itself. Dependabot picks the newest instead, which breaks every unit test.
+      - dependency-name: "org.robolectric:android-all-instrumented"
+      # Dagger 2.61 (the newest) can't read Kotlin 2.5's metadata (#675). Remove this once a Dagger
+      # release supports Kotlin 2.5.
+      - dependency-name: "org.jetbrains.kotlin*"
+        versions: [">= 2.5.0, < 2.6.0"]
     cooldown:
       # Wait until a version has been out for 5 days; a bad release is usually caught and pulled by then.
       # Security updates ignore this.
