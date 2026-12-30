@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   release-please:
-    runs-on: [self-hosted, linux, x64, android]
+    runs-on: ubuntu-latest
     permissions:
       contents: write       # tag, GitHub Release, and the release branch
       pull-requests: write  # open and update the release PR

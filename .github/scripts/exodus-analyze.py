@@ -3,7 +3,7 @@
 # dependencies = ["exodus-core==1.3.14"]
 # ///
 """
-Exodus Privacy's tracker scanner without Docker, for exodus-scan.sh on a runner that has no Docker (thelio's).
+Exodus Privacy's tracker scanner without Docker, for exodus-scan.sh on a runner that has no Docker.
 
     uv run --locked .github/scripts/exodus-analyze.py <apk> <report.json>
 

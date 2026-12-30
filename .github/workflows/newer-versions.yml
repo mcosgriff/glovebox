@@ -22,14 +22,9 @@ concurrency:
   group: newer-versions
   cancel-in-progress: false
 
-# Each job's own Gradle home: the runners' default one is shared by every job, and Gradle can't lock it between
-# containers, so jobs side by side would fail.
-env:
-  GRADLE_USER_HOME: /home/runner/.gradle
-
 jobs:
   lint:
-    runs-on: [self-hosted, linux, x64, android]
+    runs-on: ubuntu-latest
     outputs:
       count: ${{ steps.list.outputs.count }}
     steps:
@@ -69,7 +64,7 @@ jobs:
 
   report:
     needs: lint
-    runs-on: [self-hosted, linux, x64, android]
+    runs-on: ubuntu-latest
     permissions:
       # To open, edit, comment on and close the issue.
       issues: write

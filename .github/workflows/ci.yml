@@ -1,5 +1,4 @@
-# Runs on every pull request and push to main, on thelio's runners: a new container for each job, with the JDK,
-# the Android SDK and /dev/kvm, but no Docker and no sudo. Only release.yml and scorecard.yml use GitHub's machines.
+# Runs on every pull request and push to main, on GitHub's runners (free for a public repository).
 # Action versions are pinned to commit SHAs; Dependabot keeps them current.
 name: ci
 
@@ -18,18 +17,13 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# Each job's own Gradle home: the runners' default one is shared by every job, and Gradle can't lock it between
-# containers, so jobs side by side would fail.
-env:
-  GRADLE_USER_HOME: /home/runner/.gradle
-
 jobs:
   # The checks that must pass to merge run as three jobs side by side (unit tests, lint, the release
   # build), so a run takes as long as the slowest of them rather than all of them in a row. `build`
   # waits for the three and is the one check main's ruleset requires; a job added here that must pass
   # goes in its `needs`.
   unit-tests:
-    runs-on: [self-hosted, linux, x64, android]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,7 +39,7 @@ jobs:
 
       # The bulletins extract script's own tests (scripts/bulletins.py, #459), run with uv like every helper script.
       - name: Script tests
-        run: uv run scripts/test_bulletins.py
+        run: pipx run --spec uv==0.13.5 uv run scripts/test_bulletins.py
 
       # The unit tests, with Kover measuring them; the merged report goes to Codecov.
       - name: Unit tests
@@ -84,7 +78,7 @@ jobs:
           if-no-files-found: ignore
 
   lint:
-    runs-on: [self-hosted, linux, x64, android]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -110,7 +104,7 @@ jobs:
           if-no-files-found: ignore
 
   release-build:
-    runs-on: [self-hosted, linux, x64, android]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -149,7 +143,7 @@ jobs:
   build:
     needs: [unit-tests, lint, release-build]
     if: ${{ always() }}
-    runs-on: [self-hosted, linux, x64, android]
+    runs-on: ubuntu-latest
     steps:
       - name: Every required job passed
         env:
@@ -168,7 +162,7 @@ jobs:
   # of only running on a fresh install holds. connectedDebugAndroidTest is fine here: it uninstalls
   # the app afterwards, which only matters on a device that has someone's data on it.
   end-to-end:
-    runs-on: [self-hosted, linux, x64, android]
+    runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -181,6 +175,13 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      # Hardware acceleration for the emulator on GitHub's Linux runners.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
 
       - name: Build the app and its tests
         run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
