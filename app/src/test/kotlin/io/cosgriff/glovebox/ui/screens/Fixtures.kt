@@ -548,6 +548,7 @@ object Fixtures {
         val done = truckEntries.flatMap { e -> e.itemIds.map { JobDone(it.toString(), e.date, e.odometer, e.odometer, e.id) } }
         val list = Milestones.generate(tracked, Milestones.startFor(done, truckOdometer), truckOdometer)
         MilestonesState(
+            vehicleId = 1,
             vehicleName = "2019 Blue truck",
             milestones = Milestones.status(list, done, truckOdometer, continues = true),
             current = truckOdometer,
@@ -573,6 +574,7 @@ object Fixtures {
         }
         val laid = MilestoneContinuation.laidOut(table, repeatsEvery = null, fromMaker = true, later = emptyList(), current = truckOdometer)
         MilestonesState(
+            vehicleId = 1,
             vehicleName = "2016 Silver hatchback",
             milestones = Milestones.status(laid.milestones, emptyList(), truckOdometer, continues = false),
             current = truckOdometer,

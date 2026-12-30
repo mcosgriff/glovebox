@@ -26,7 +26,7 @@ import io.cosgriff.glovebox.ui.service.unit
 import io.cosgriff.glovebox.domain.ScheduleExport
 import io.cosgriff.glovebox.domain.WrittenFile
 import io.cosgriff.glovebox.ui.export.ExportSaver
-import io.cosgriff.glovebox.ui.export.SaveAsImportFile
+import io.cosgriff.glovebox.ui.export.ImportExportFile
 import io.cosgriff.glovebox.domain.KnownIntervalPlan
 import io.cosgriff.glovebox.domain.KnownScheduleList
 import io.cosgriff.glovebox.ui.theme.PlexMono
@@ -290,6 +290,8 @@ fun ScheduleScreen(
     onEnterLastDone: (vehicleId: Long) -> Unit,
     /** The same schedule laid out by mileage. */
     onOpenMilestones: (vehicleId: Long) -> Unit,
+    /** Opens the import for this vehicle's schedule (#650). */
+    onImport: (vehicleId: Long) -> Unit,
     vm: ScheduleViewModel = hiltViewModel(),
 ) {
     val state = vm.state.collectAsStateWithLifecycle().value ?: return // first frame while loading
@@ -354,7 +356,7 @@ fun ScheduleScreen(
     }
 
     ScheduleContent(
-        state, hasMilestoneTable, onBack, onSetUp, onEnterLastDone, onOpenMilestones,
+        state, hasMilestoneTable, onBack, onSetUp, onEnterLastDone, onOpenMilestones, onImport = { onImport(state.vehicle.id) },
         onSetTracked = vm::setTracked, onEdit = vm::edit, onAddOwn = vm::addOwn, onAddKnown = { vm.addKnown(it) },
         onAddMissing = { vm.addMissing() }, onChooseSevereUse = { vm.chooseSevereUse(it) }, onChooseE85Use = { vm.chooseE85Use(it) },
         onSetAllTracked = vm::setAllTracked,
@@ -371,6 +373,7 @@ internal fun ScheduleContent(
     onSetUp: (vehicleId: Long) -> Unit,
     onEnterLastDone: (vehicleId: Long) -> Unit,
     onOpenMilestones: (vehicleId: Long) -> Unit,
+    onImport: () -> Unit,
     onSetTracked: (DraftItem, Boolean) -> Unit,
     onEdit: (DraftItem) -> Unit,
     onAddOwn: () -> Unit,
@@ -527,11 +530,14 @@ internal fun ScheduleContent(
             )
 
             if (tracked > 0) {
-                SaveAsImportFile(
-                    caption = stringResource(R.string.schedule_save_caption),
+                ImportExportFile(
+                    caption = stringResource(R.string.schedule_files_caption),
+                    onImport = onImport,
                     write = onWriteFile,
                     onSave = onSaveFile,
                 )
+            } else {
+                ImportExportFile(caption = stringResource(R.string.schedule_import_caption), onImport = onImport)
             }
         }
     }

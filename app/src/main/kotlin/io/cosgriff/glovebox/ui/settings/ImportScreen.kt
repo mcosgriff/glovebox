@@ -67,7 +67,7 @@ fun ImportScreen(
     val preview by vm.preview.collectAsStateWithLifecycle()
     val result by vm.result.collectAsStateWithLifecycle()
     ImportContent(
-        vehicle, vm.torqueOnly, picked?.name, picked?.pdf != null, problem, preview, result,
+        vehicle, vm.only, picked?.name, picked?.pdf != null, problem, preview, result,
         onBack = onBack,
         onPick = vm::pick,
         onInclude = vm::include,
@@ -89,8 +89,8 @@ fun ImportScreen(
 internal fun ImportContent(
     /** The vehicle it was opened from, and the only one it goes into. */
     vehicle: VehicleEntity,
-    /** Opened from the Torque & fastener specs page, which is the only way torque specs come in (#604). */
-    torqueOnly: Boolean,
+    /** The kind of file the page it was opened from takes, and no other (#604, #650); null from Vehicle details. */
+    only: ImportKind?,
     /** The name of the file picked; null before one is. */
     pickedName: String?,
     /** The file picked is a PDF (a Carfax report), which can be kept with the vehicle's documents. */
@@ -131,7 +131,7 @@ internal fun ImportContent(
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        ScreenHeader(stringResource(if (torqueOnly) R.string.import_torque_title else R.string.import_title), onBack)
+        ScreenHeader(stringResource(titleFor(only)), onBack)
 
         Column(
             Modifier.padding(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
@@ -139,7 +139,7 @@ internal fun ImportContent(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    stringResource(if (torqueOnly) R.string.import_torque_intro else R.string.import_intro),
+                    stringResource(introFor(only)),
                     color = scheme.onSurfaceVariant,
                 )
                 TextButton(onClick = { uriHandler.openUri(README) }, modifier = Modifier.heightIn(min = 48.dp), contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
@@ -252,4 +252,20 @@ internal fun ImportContent(
             }
         }
     }
+}
+
+private fun titleFor(only: ImportKind?): Int = when (only) {
+    null -> R.string.import_title
+    ImportKind.TORQUE_SPECS -> R.string.import_torque_title
+    ImportKind.INTERVAL_SCHEDULE -> R.string.import_schedule_title
+    ImportKind.MILESTONE_SCHEDULE -> R.string.import_milestones_title
+    ImportKind.SERVICE_HISTORY -> R.string.import_history_title
+}
+
+private fun introFor(only: ImportKind?): Int = when (only) {
+    null -> R.string.import_intro
+    ImportKind.TORQUE_SPECS -> R.string.import_torque_intro
+    ImportKind.INTERVAL_SCHEDULE -> R.string.import_schedule_intro
+    ImportKind.MILESTONE_SCHEDULE -> R.string.import_milestones_intro
+    ImportKind.SERVICE_HISTORY -> R.string.import_history_intro
 }

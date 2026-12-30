@@ -178,8 +178,11 @@ class ImportViewModel @Inject constructor(
     val picked: StateFlow<PickedImport?> = picker.picked
     val problem: StateFlow<String?> = picker.problem
 
-    /** Opened from the Torque & fastener specs page: torque specs only, and only from there (#604). */
-    val torqueOnly: Boolean = route.torqueOnly
+    /**
+     * The kind of file the page it was opened from takes, and no other (#604, #650): Torque & fastener specs, Schedule,
+     * Milestones or History. Null from Vehicle details, which takes every kind but torque specs.
+     */
+    val only: ImportKind? = route.only
 
     /** Doubtful records ([PlanView.doubts]) the user has chosen to import anyway, by date and odometer. */
     private val included = MutableStateFlow<Set<Pair<LocalDate, Int>>>(emptySet())
@@ -200,9 +203,9 @@ class ImportViewModel @Inject constructor(
             null -> null
             is ImportFile.Invalid -> ImportPreview.Invalid(file)
             else -> when {
-                // Torque specs belong to their own page; every other kind to this one.
-                torqueOnly && file !is ImportFile.TorqueSpecs -> ImportPreview.Refused(AppText.res.getString(R.string.import_torque_only))
-                !torqueOnly && file is ImportFile.TorqueSpecs -> ImportPreview.Refused(AppText.res.getString(R.string.import_torque_elsewhere))
+                // Torque specs belong to their own page. A page of its own kind takes only that kind; Vehicle details the rest.
+                file is ImportFile.TorqueSpecs && only != ImportKind.TORQUE_SPECS -> ImportPreview.Refused(AppText.res.getString(R.string.import_torque_elsewhere))
+                only != null && file.kind() != only -> ImportPreview.Refused(AppText.res.getString(refusalFor(only)))
                 vehicle == null -> null
                 file is ImportFile.ServiceHistory -> historyPreview(vehicle, file, keep, notDone)
                 // A sold vehicle gets no reminders and isn't being worked on.
@@ -393,3 +396,20 @@ class ImportViewModel @Inject constructor(
 
 /** How many guesses the preview names before "and n more". */
 private const val GUESSES_SAID = 5
+
+/** The kind of a file that was read: never called with an [ImportFile.Invalid], which has none. */
+internal fun ImportFile.kind(): ImportKind? = when (this) {
+    is ImportFile.TorqueSpecs -> ImportKind.TORQUE_SPECS
+    is ImportFile.IntervalSchedule -> ImportKind.INTERVAL_SCHEDULE
+    is ImportFile.ServiceHistory -> ImportKind.SERVICE_HISTORY
+    is ImportFile.MilestoneSchedule -> ImportKind.MILESTONE_SCHEDULE
+    is ImportFile.Invalid -> null
+}
+
+/** What a page that takes one kind of file says to a file of another. */
+internal fun refusalFor(only: ImportKind): Int = when (only) {
+    ImportKind.TORQUE_SPECS -> R.string.import_torque_only
+    ImportKind.INTERVAL_SCHEDULE -> R.string.import_schedule_only
+    ImportKind.MILESTONE_SCHEDULE -> R.string.import_milestones_only
+    ImportKind.SERVICE_HISTORY -> R.string.import_history_only
+}

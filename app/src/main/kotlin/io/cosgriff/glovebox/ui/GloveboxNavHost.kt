@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
+import io.cosgriff.glovebox.domain.ImportKind
 import io.cosgriff.glovebox.domain.LogEdits
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.collectLatest
@@ -126,10 +127,11 @@ import kotlin.time.Duration.Companion.milliseconds
 @Serializable data object BackupRoute : NavKey
 /**
  * Adds data from a file the user picks to the vehicle [vehicleId]: opened from that vehicle, never from Settings
- * (#605). [torqueOnly] is the Torque & fastener specs page's import (#604): only a torque specs file, and torque
- * specs come in no other way.
+ * (#605). [only] is the page the import was opened from (#604, #650): Torque & fastener specs, Schedule, Milestones
+ * or History take only their own kind of file, and torque specs come in no other way; null is Vehicle details (and a
+ * sold vehicle's card), which takes every kind but torque specs.
  */
-@Serializable data class ImportRoute(val vehicleId: Long, val torqueOnly: Boolean = false) : NavKey
+@Serializable data class ImportRoute(val vehicleId: Long, val only: ImportKind? = null) : NavKey
 @Serializable data object DeleteAllRoute : NavKey
 @Serializable data object AboutRoute : NavKey
 @Serializable data object PrivacyRoute : NavKey
@@ -523,7 +525,7 @@ fun GloveboxNavHost(screenModels: List<ViewModelStoreProvider>) {
                 TorqueSpecsScreen(
                     onBack = { nav.pop() },
                     onMessage = showMessage,
-                    onImport = { nav.push(ImportRoute(route.vehicleId, torqueOnly = true)) },
+                    onImport = { nav.push(ImportRoute(route.vehicleId, ImportKind.TORQUE_SPECS)) },
                 )
             }
             screen<DeleteVehicleRoute> {
@@ -549,6 +551,7 @@ fun GloveboxNavHost(screenModels: List<ViewModelStoreProvider>) {
                 HistoryScreen(
                     onOpenRecord = { recordId -> nav.push(RecordDetailRoute(recordId)) },
                     onBack = { nav.pop() },
+                    onImport = { vehicleId -> nav.push(ImportRoute(vehicleId, ImportKind.SERVICE_HISTORY)) },
                 )
             }
             screen<RecallsRoute> { RecallsScreen(onBack = { nav.pop() }) }
@@ -607,7 +610,11 @@ fun GloveboxNavHost(screenModels: List<ViewModelStoreProvider>) {
                 )
             }
             screen<MilestonesRoute> {
-                MilestonesScreen(onBack = { nav.pop() }, onOpenRecord = { recordId -> nav.push(RecordDetailRoute(recordId)) })
+                MilestonesScreen(
+                    onBack = { nav.pop() },
+                    onOpenRecord = { recordId -> nav.push(RecordDetailRoute(recordId)) },
+                    onImport = { vehicleId -> nav.push(ImportRoute(vehicleId, ImportKind.MILESTONE_SCHEDULE)) },
+                )
             }
             screen<LastDoneRoute> {
                 LastDoneScreen(onDone = { nav.pop() }, onOpenRecord = { recordId -> nav.push(RecordDetailRoute(recordId)) })
@@ -619,6 +626,7 @@ fun GloveboxNavHost(screenModels: List<ViewModelStoreProvider>) {
                     onSetUp = { vehicleId -> nav.push(ScheduleSetupRoute(vehicleId)) },
                     onEnterLastDone = { vehicleId -> nav.push(LastDoneRoute(vehicleId)) },
                     onOpenMilestones = { vehicleId -> nav.push(MilestonesRoute(vehicleId)) },
+                    onImport = { vehicleId -> nav.push(ImportRoute(vehicleId, ImportKind.INTERVAL_SCHEDULE)) },
                 )
             }
             screen<HistoryRoute> {
@@ -626,6 +634,7 @@ fun GloveboxNavHost(screenModels: List<ViewModelStoreProvider>) {
                     onOpenRecord = { recordId -> nav.push(RecordDetailRoute(recordId)) },
                     onSortCustom = { vehicleId -> nav.push(SortCustomRoute(vehicleId)) },
                     onLogIt = { vehicleId, scheduleItemId -> nav.push(LogServiceRoute(vehicleId, scheduleItemId = scheduleItemId)) },
+                    onImport = { vehicleId -> nav.push(ImportRoute(vehicleId, ImportKind.SERVICE_HISTORY)) },
                 )
             }
             screen<SortCustomRoute> { SortCustomScreen(onBack = { nav.pop() }) }
@@ -687,12 +696,18 @@ fun GloveboxNavHost(screenModels: List<ViewModelStoreProvider>) {
             screen<ImportRoute> { route ->
                 ImportScreen(
                     onBack = { nav.pop() },
-                    // Opened from the torque page: back to it, rather than a second copy on top.
-                    onOpenTorqueSpecs = { vehicleId -> if (route.torqueOnly) nav.pop() else nav.push(TorqueSpecsRoute(vehicleId)) },
-                    onOpenSchedule = { vehicleId -> nav.push(ScheduleRoute(vehicleId)) },
+                    // Opened from a page of its own kind: back to it, rather than a second copy on top.
+                    onOpenTorqueSpecs = { vehicleId -> if (route.only == ImportKind.TORQUE_SPECS) nav.pop() else nav.push(TorqueSpecsRoute(vehicleId)) },
+                    onOpenSchedule = { vehicleId -> if (route.only == ImportKind.INTERVAL_SCHEDULE) nav.pop() else nav.push(ScheduleRoute(vehicleId)) },
                     onEnterLastDone = { vehicleId -> nav.push(LastDoneRoute(vehicleId)) },
-                    onOpenMilestones = { vehicleId -> nav.push(MilestonesRoute(vehicleId)) },
-                    onOpenHistory = { vehicleId, archived -> if (archived) nav.push(ArchivedHistoryRoute(vehicleId)) else showHistory() },
+                    onOpenMilestones = { vehicleId -> if (route.only == ImportKind.MILESTONE_SCHEDULE) nav.pop() else nav.push(MilestonesRoute(vehicleId)) },
+                    onOpenHistory = { vehicleId, archived ->
+                        when {
+                            archived && route.only == ImportKind.SERVICE_HISTORY -> nav.pop()
+                            archived -> nav.push(ArchivedHistoryRoute(vehicleId))
+                            else -> showHistory()
+                        }
+                    },
                 )
             }
             screen<BackupRoute> { BackupScreen(onBack = { nav.pop() }, onRestore = { restore.pick() }) }

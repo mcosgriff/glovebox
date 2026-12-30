@@ -61,7 +61,7 @@ class ImportScreenTest {
         var opened: Long? = null
         var asked = 0
         picker.attach { asked++ }
-        val screenVm = vm(ImportRoute(id, torqueOnly = true))
+        val screenVm = vm(ImportRoute(id, ImportKind.TORQUE_SPECS))
         compose.show { ImportScreen(onBack = {}, onOpenTorqueSpecs = { opened = it }, onOpenSchedule = {}, onEnterLastDone = {}, onOpenMilestones = {}, onOpenHistory = { _, _ -> }, vm = screenVm) }
 
         compose.waitForText(text(R.string.import_choose))
@@ -131,6 +131,7 @@ class ImportScreenTest {
         preview: ImportPreview? = null,
         result: ImportResult? = null,
         pickedName: String? = "file.json",
+        only: ImportKind? = null,
         pickedPdf: Boolean = false,
         problem: String? = null,
         onImport: (ImportPreview.Ready, ImportMode, Boolean, Boolean) -> Unit = { _, _, _, _ -> },
@@ -142,7 +143,7 @@ class ImportScreenTest {
         val vehicle = io.cosgriff.glovebox.data.db.VehicleEntity(id = 1, vin = null, year = 2019, make = "Toyota", model = "Model 1", createdOn = LocalDate.of(2023, 1, 1))
         compose.show {
             ImportContent(
-                vehicle, torqueOnly = false, pickedName = pickedName, pickedPdf = pickedPdf, problem = problem, preview = preview, result = result,
+                vehicle, only = only, pickedName = pickedName, pickedPdf = pickedPdf, problem = problem, preview = preview, result = result,
                 onBack = {}, onPick = onPick, onInclude = { _, _ -> }, onImport = onImport,
                 onOpenTorqueSpecs = {}, onOpenSchedule = onSchedule, onEnterLastDone = onLastDone, onOpenMilestones = onMilestones, onOpenHistory = { _, _ -> },
             )
@@ -153,6 +154,27 @@ class ImportScreenTest {
         kind = kind, noun = PlanNoun.ITEM, vehicleId = 7, vehicleName = "2019 4Runner", archived = false,
         added = added, filled = 1, replaced = 0, unchanged = 3, stopped = stopped, note = "A note about the file.", keptCopy = keptCopy,
     )
+
+    private fun hasItsOwnWords(only: ImportKind?, title: Int, intro: Int) {
+        content(only = only)
+        compose.onNodeWithText(text(title)).assertIsDisplayed()
+        compose.onNodeWithText(text(intro)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `Vehicle details' import has the general title and intro`() = hasItsOwnWords(null, R.string.import_title, R.string.import_intro)
+
+    @Test
+    fun `the torque page's import has its own title and intro`() = hasItsOwnWords(ImportKind.TORQUE_SPECS, R.string.import_torque_title, R.string.import_torque_intro)
+
+    @Test
+    fun `the schedule's import has its own title and intro`() = hasItsOwnWords(ImportKind.INTERVAL_SCHEDULE, R.string.import_schedule_title, R.string.import_schedule_intro)
+
+    @Test
+    fun `the milestones' import has its own title and intro`() = hasItsOwnWords(ImportKind.MILESTONE_SCHEDULE, R.string.import_milestones_title, R.string.import_milestones_intro)
+
+    @Test
+    fun `History's import has its own title and intro`() = hasItsOwnWords(ImportKind.SERVICE_HISTORY, R.string.import_history_title, R.string.import_history_intro)
 
     @Test
     fun `a schedule import offers to enter when its new items were last done, and the schedule`() {
@@ -281,7 +303,7 @@ class ImportScreenTest {
         compose.show {
             ImportContent(
                 io.cosgriff.glovebox.data.db.VehicleEntity(id = 1, vin = null, year = 2019, make = "Toyota", model = "4Runner", createdOn = LocalDate.of(2023, 1, 1)),
-                torqueOnly = false, pickedName = "report.pdf", pickedPdf = true, problem = null, preview = ready, result = null,
+                only = null, pickedName = "report.pdf", pickedPdf = true, problem = null, preview = ready, result = null,
                 onBack = {}, onPick = {}, onInclude = { _, yes -> included = yes }, onImport = { _, mode, stop, keep -> imported = Triple(mode, stop, keep) },
                 onOpenTorqueSpecs = {}, onOpenSchedule = {}, onEnterLastDone = {}, onOpenMilestones = {}, onOpenHistory = { _, _ -> },
             )
