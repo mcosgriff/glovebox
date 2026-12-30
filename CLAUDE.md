@@ -85,6 +85,12 @@ The one exception is `GradleDependency` (a newer library version): only the week
 - Release: merge the PR `release-please` keeps open (version and changelog come from Conventional Commits);
   it tags `vX.Y.Z` and starts `release.yml`, which builds the signed APK after approval. See README.
 
+## The `flow` label
+
+The owner puts `flow` on an issue to have GitHub Actions build it: `flow-build.yml` (Sonnet) works on branch `issue-N` and
+opens the pull request, and `flow-review.yml` (Opus) reviews it. The owner merges these, never the agent. Don't build an
+issue that has the label.
+
 ## Modules
 
 - `:domain` — pure Kotlin, **no Android imports**. All business rules live here and get unit tests.

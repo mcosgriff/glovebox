@@ -1,0 +1,74 @@
+name: Flow review
+
+# Claude (Opus) reviews each pull request that flow-build.yml opens, and again when its fixes are pushed. It only
+# reads and comments: CI runs the tests, and merging is left to the owner.
+#
+# The check fails when the review says "Needs changes", so a pull request is ready once every check is green. If the
+# build answered the comments without pushing anything, re-run this check to have the answers read.
+#
+# The action refuses to run unless this file is the same as the one on main, so a change here takes effect once merged.
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+concurrency:
+  group: flow-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: write
+  id-token: write # how the action gets the App's token
+
+jobs:
+  review:
+    name: Review the pull request
+    if: >-
+      startsWith(github.head_ref, 'issue-') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, pool]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Note the time, to find this run's comment
+        run: echo "STARTED=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: claude # the build opens the pull request as claude[bot]
+          claude_args: |
+            --model opus
+            --allowedTools "Read,Grep,Glob,mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh issue view:*)"
+          prompt: |
+            Review pull request #${{ github.event.pull_request.number }} of ${{ github.repository }}. Its code is
+            checked out here. You can only read and comment.
+
+            - Read the pull request, its earlier comments, and the issues it closes.
+            - Look for bugs, for anything the issues ask for that's missing or different, and for broken CLAUDE.md
+              rules. Check each finding against the code before you report it. Leave out style and anything the linters
+              or tests catch.
+            - Put each finding on its line with mcp__github_inline_comment__create_inline_comment (confirmed: true):
+              what goes wrong, when, and the fix. Don't repeat a comment that's already there.
+            - Finish with one `gh pr comment`. Its first words must be exactly "Ready to merge" or "Needs changes",
+              with no formatting: the next step reads them. Say "Needs changes" if anything has to be fixed first. CI
+              has its own checks, so don't wait for it. Then a sentence or two on why, and anything the owner should
+              try by hand.
+
+      - name: Ready to merge?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          verdict=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?since=$STARTED&per_page=100" --jq '
+            [.[] | select(.user.login == "claude[bot]" and .created_at >= env.STARTED)
+              | .body | capture("^[\\s*#]*(?<v>Ready to merge|Needs changes)").v] | last // ""')
+          case "$verdict" in
+            "Ready to merge") echo "$verdict" ;;
+            "Needs changes") echo "::error::Needs changes: see the review's comments."; exit 1 ;;
+            *) echo "::error::The review didn't finish with a verdict. Re-run this check."; exit 1 ;;
+          esac
