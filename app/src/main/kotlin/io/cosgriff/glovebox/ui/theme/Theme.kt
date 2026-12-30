@@ -10,7 +10,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.Font
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -155,6 +157,7 @@ val GloveboxShapes = Shapes(
     large = RoundedCornerShape(20.dp),
 )
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun GloveboxTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Unit) {
     val dark = when (mode) {
@@ -162,7 +165,12 @@ fun GloveboxTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () ->
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    MaterialTheme(colorScheme = if (dark) DarkScheme else LightScheme, typography = GloveboxTypography, shapes = GloveboxShapes) {
+    MaterialTheme(
+        colorScheme = if (dark) DarkScheme else LightScheme,
+        typography = GloveboxTypography,
+        shapes = GloveboxShapes,
+        motionScheme = MotionScheme.expressive(),
+    ) {
         CompositionLocalProvider(LocalStatusColors provides statusColors(), content = content)
     }
 }

@@ -11,7 +11,7 @@ permissions: {}
 
 jobs:
   pr-title:
-    runs-on: [self-hosted, linux, x64, android]
+    runs-on: ubuntu-latest
     steps:
       - name: Check the title is a Conventional Commit
         env:

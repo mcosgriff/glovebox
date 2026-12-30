@@ -22,14 +22,9 @@ concurrency:
   group: newer-versions
   cancel-in-progress: false
 
-# Each job's own Gradle home: the runners' default one is shared by every job, and Gradle can't lock it between
-# containers, so jobs side by side would fail.
-env:
-  GRADLE_USER_HOME: /home/runner/.gradle
-
 jobs:
   lint:
-    runs-on: [self-hosted, linux, x64, android]
+    runs-on: ubuntu-latest
     outputs:
       count: ${{ steps.list.outputs.count }}
     steps:
@@ -43,7 +38,7 @@ jobs:
           java-version: '17'
 
       # Also validates the Gradle wrapper jar.
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       # -Pglovebox.newerVersions runs GradleDependency and nothing else, and reports instead of failing
       # (app/ and data/build.gradle.kts). Both modules, though the version catalog is shared.
@@ -69,7 +64,7 @@ jobs:
 
   report:
     needs: lint
-    runs-on: [self-hosted, linux, x64, android]
+    runs-on: ubuntu-latest
     permissions:
       # To open, edit, comment on and close the issue.
       issues: write
