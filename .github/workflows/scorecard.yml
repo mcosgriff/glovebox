@@ -14,7 +14,9 @@ on:
 permissions: read-all
 
 jobs:
+  # Only while the repository is public, which publishing the score needs.
   analysis:
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

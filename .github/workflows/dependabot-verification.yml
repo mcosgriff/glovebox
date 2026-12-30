@@ -29,7 +29,7 @@ concurrency:
 jobs:
   regenerate:
     if: github.event.pull_request.user.login == 'dependabot[bot]'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, android]
     outputs:
       changed: ${{ steps.diff.outputs.changed }}
     steps:
@@ -80,7 +80,7 @@ jobs:
   commit:
     needs: regenerate
     if: needs.regenerate.outputs.changed == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, android]
     permissions:
       contents: write
       # To start ci.yml and dependencies.yml on the new commit.

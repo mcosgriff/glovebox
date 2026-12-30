@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, android]
     outputs:
       count: ${{ steps.list.outputs.count }}
     steps:
@@ -64,7 +64,7 @@ jobs:
 
   report:
     needs: lint
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, android]
     permissions:
       # To open, edit, comment on and close the issue.
       issues: write

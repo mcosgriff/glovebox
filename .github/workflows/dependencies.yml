@@ -31,7 +31,7 @@ concurrency:
 #   submit  runs no Gradle and sends that graph to GitHub.
 jobs:
   graph:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, android]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,7 +51,7 @@ jobs:
 
   submit:
     needs: graph
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, android]
     permissions:
       # Submitting a dependency snapshot is a write to the repository's dependency graph.
       contents: write
@@ -60,10 +60,11 @@ jobs:
         with:
           dependency-graph: download-and-submit
 
+  # Only while the repository is public: GitHub doesn't offer the review to a private one on this plan.
   review:
-    if: github.event_name != 'push'
+    if: github.event_name != 'push' && !github.event.repository.private
     needs: submit
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, android]
     steps:
       # For the review's config file.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
