@@ -35,6 +35,7 @@ UNCONFIRMED = {  # long key id: what it signs
     "EB380DC13C39F675": "com.intellij:annotations 12.0",
     "5ED22F661BBF0ACC": "sqlite4java 1.0.392 (com.almworks.sqlite4java)",
     "40A3C4432BD7308C": "juniversalchardet 1.0.3 (com.googlecode.juniversalchardet)",
+    "F8AA8FC31B5A274B": "Dagger and Hilt 2.61 (com.google.dagger), a new key after 95115197C5227C08",
 }
 UNCONFIRMED_REASON = "Fingerprint not confirmed outside the key servers (#638)"
 
