@@ -1,15 +1,16 @@
 name: Flow review
 
-# Claude reviews the pull requests that flow-build.yml opens. How is in mcosgriff/flow-actions.
+# Claude reviews the pull requests that flow-build.yml opens (issue-N) after every push, and the owner's own features and
+# fixes once. For another review of those, turn the pull request into a draft and back. How is in mcosgriff/flow-actions.
 # Claude's action refuses to run unless this file is the same as the one on main.
 
 on:
   pull_request:
-    types: [opened, synchronize]
+    types: [opened, synchronize, ready_for_review]
 
 concurrency:
   group: flow-review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ startsWith(github.head_ref, 'issue-') }} # a push must not cancel the only review of the others
 
 permissions:
   actions: write # to start the automatic fix
@@ -22,11 +23,16 @@ jobs:
   review:
     name: Review the pull request
     if: >-
-      startsWith(github.head_ref, 'issue-') &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft &&
+      (startsWith(github.head_ref, 'issue-') ||
+      (github.event.action != 'synchronize' &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      (startsWith(github.event.pull_request.title, 'feat') || startsWith(github.event.pull_request.title, 'fix') ||
+      startsWith(github.event.pull_request.title, 'refactor') || startsWith(github.event.pull_request.title, 'perf'))))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: mcosgriff/flow-actions/review@a3d9343a7cfba30f2423806618d2708f9611b7dc
+      - uses: mcosgriff/flow-actions/review@8902f34e425ea6f9f989d81463596747877cc4a4
         with:
           claude-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
