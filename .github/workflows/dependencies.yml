@@ -25,13 +25,21 @@ concurrency:
   group: dependencies-${{ github.ref }}
   cancel-in-progress: true
 
+# Each job's own Gradle home: the runners' default one is shared by every job, and Gradle can't lock it between
+# containers, so jobs side by side would fail.
+env:
+  GRADLE_USER_HOME: /home/runner/.gradle
+
 # Two jobs, so the PR's build code never runs with a token that can write (a Dependabot PR's run gets the
 # permissions a job asks for):
 #   graph   runs Gradle (read-only token) and uploads the dependency graph as an artifact;
 #   submit  runs no Gradle and sends that graph to GitHub.
 jobs:
+  # GitHub offers the review only to public repositories on this plan, and off main the graph is only for the
+  # review, so a private repository runs none of the three there.
   graph:
-    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || !github.event.repository.private
+    runs-on: [self-hosted, linux, x64, android]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,7 +59,7 @@ jobs:
 
   submit:
     needs: graph
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, android]
     permissions:
       # Submitting a dependency snapshot is a write to the repository's dependency graph.
       contents: write
@@ -63,7 +71,7 @@ jobs:
   review:
     if: github.event_name != 'push'
     needs: submit
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, android]
     steps:
       # For the review's config file.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -6,6 +6,7 @@
 #
 # Writes <out-dir>/exodus.json (the scanner's report) and <out-dir>/exodus-summary.md (a few lines
 # for release notes). The container sees a copy of the APK and nothing else of the checkout.
+# Without Docker (thelio's runners) the same scanner runs with uv instead: exodus-analyze.py.
 #
 # The scanner matches the APK's code against Exodus's list of known tracker signatures, which it
 # fetches when it runs. It finds libraries, not behaviour: "0 trackers" is what it can say, not
@@ -27,10 +28,18 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 cp "$apk" "$work/app.apk"
 
+if docker info >/dev/null 2>&1; then
+  scan() { docker run --rm --platform linux/amd64 -v "$work:/app" "$IMAGE" -j -o /app/exodus.json /app/app.apk >/dev/null; }
+else
+  # dexdump comes with the Android build-tools, which aren't on the PATH.
+  tools="$(find "${ANDROID_HOME:?}/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)"
+  scan() { PATH="$PATH:$tools" uv run --locked "$(dirname "$0")/exodus-analyze.py" "$work/app.apk" "$work/exodus.json"; }
+fi
+
 # The exit code is the tracker count; the report decides below, so a count isn't taken for a failure to run.
 # No report usually means the signature list couldn't be fetched (the runner's network dropped), so try again.
 for attempt in 1 2 3; do
-  docker run --rm --platform linux/amd64 -v "$work:/app" "$IMAGE" -j -o /app/exodus.json /app/app.apk >/dev/null || true
+  scan || true
   [ -s "$work/exodus.json" ] && break
   [ "$attempt" -lt 3 ] && { echo "::warning::The Exodus scanner wrote no report (attempt $attempt); trying again."; sleep $((attempt * 20)); }
 done

@@ -57,6 +57,9 @@ The one exception is `GradleDependency` (a newer library version): only the week
   `./gradlew :app:installDebug :app:installDebugAndroidTest`, then
   `adb shell am instrument -w io.cosgriff.glovebox.debug.test/androidx.test.runner.AndroidJUnitRunner`.
   **Don't use `connectedDebugAndroidTest`: it uninstalls the debug app when it finishes, wiping its data.**
+- **CI runs on thelio's own runners** (`runs-on: [self-hosted, linux, x64, android]`), each job in a new container
+  with the JDK, the Android SDK and `/dev/kvm`, but no Docker and no sudo. Only `release.yml` and `scorecard.yml` use
+  GitHub's machines. The dependency review and the scorecard are skipped while the repository is private.
 - **Baseline profile** (#222): `./gradlew :app:generateReleaseBaselineProfile` runs the journeys in
   `:baselineprofile` on a Gradle managed emulator (`pixel6Api34`, never one with data on it) and writes
   `app/src/release/generated/baselineProfiles/`; commit those. Regenerate when screens change a lot, not on
