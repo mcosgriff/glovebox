@@ -40,7 +40,7 @@ jobs:
 
       # The bulletins extract script's own tests (scripts/bulletins.py, #459), run with uv like every helper script.
       - name: Script tests
-        run: pipx run --spec uv==0.13.5 uv run scripts/test_bulletins.py
+        run: uv run scripts/test_bulletins.py
 
       # The unit tests, with Kover measuring them; the merged report goes to Codecov.
       - name: Unit tests
