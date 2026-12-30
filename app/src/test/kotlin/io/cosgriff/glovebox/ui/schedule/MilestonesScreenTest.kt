@@ -55,6 +55,7 @@ class MilestonesScreenTest {
     @After fun close() = world.close()
 
     private var opened: Long? = null
+    private var importing: Long? = null
     private lateinit var vm: MilestonesViewModel
 
     private fun show(vehicleId: Long, loads: Boolean = true) {
@@ -64,7 +65,7 @@ class MilestonesScreenTest {
                 world.db.milestones(), world.saver, world.makers,
             )
         }
-        compose.show { MilestonesScreen(onBack = {}, onOpenRecord = { opened = it }, vm = vm) }
+        compose.show { MilestonesScreen(onBack = {}, onOpenRecord = { opened = it }, onImport = { importing = it }, vm = vm) }
         if (loads) compose.until { vm.state.value != null }
     }
 
@@ -79,6 +80,22 @@ class MilestonesScreenTest {
     }
 
     private fun tableRows(vehicleId: Long) = runBlocking { world.db.milestones().tableFor(vehicleId) }
+
+    @Test
+    fun `import is offered with no table and with one, and opens the import for the vehicle`() {
+        val id = world.vehicle(ScheduleFixtures.hatch())
+        show(id)
+        scrollTo(text(R.string.import_file_button))
+        compose.onNodeWithText(text(R.string.import_file_button)).performClick()
+        assertEquals(id, importing)
+
+        importing = null
+        table(id, 30_000 to listOf("Inspect brakes"))
+        compose.until { vm.state.value?.fromTable == true }
+        scrollTo(text(R.string.import_file_button))
+        compose.onNodeWithText(text(R.string.import_file_button)).performClick()
+        assertEquals(id, importing)
+    }
 
     @Test
     fun `the schedule laid out by mileage shows what was done, folds the empty stretch and goes further on request`() {
@@ -179,8 +196,8 @@ class MilestonesScreenTest {
         // Saved as a file under the table's name: nothing in it is left out, so with no question first.
         var asked: String? = null
         world.saver.attach { _, name -> asked = name }
-        scrollTo(text(R.string.save_file_button))
-        compose.onNodeWithText(text(R.string.save_file_button)).performClick()
+        scrollTo(text(R.string.export_file_button))
+        compose.onNodeWithText(text(R.string.export_file_button)).performClick()
         compose.until { asked != null }
         assertEquals(MilestoneExport.fileName("2008-volkswagen-golf"), asked)
 

@@ -61,7 +61,7 @@ class ImportScreenTest {
         var opened: Long? = null
         var asked = 0
         picker.attach { asked++ }
-        val screenVm = vm(ImportRoute(id, torqueOnly = true))
+        val screenVm = vm(ImportRoute(id, ImportKind.TORQUE_SPECS))
         compose.show { ImportScreen(onBack = {}, onOpenTorqueSpecs = { opened = it }, onOpenSchedule = {}, onEnterLastDone = {}, onOpenMilestones = {}, onOpenHistory = { _, _ -> }, vm = screenVm) }
 
         compose.waitForText(text(R.string.import_choose))
@@ -142,7 +142,7 @@ class ImportScreenTest {
         val vehicle = io.cosgriff.glovebox.data.db.VehicleEntity(id = 1, vin = null, year = 2019, make = "Toyota", model = "Model 1", createdOn = LocalDate.of(2023, 1, 1))
         compose.show {
             ImportContent(
-                vehicle, torqueOnly = false, pickedName = pickedName, pickedPdf = pickedPdf, problem = problem, preview = preview, result = result,
+                vehicle, only = null, pickedName = pickedName, pickedPdf = pickedPdf, problem = problem, preview = preview, result = result,
                 onBack = {}, onPick = onPick, onInclude = { _, _ -> }, onImport = onImport,
                 onOpenTorqueSpecs = {}, onOpenSchedule = onSchedule, onEnterLastDone = onLastDone, onOpenMilestones = onMilestones, onOpenHistory = { _, _ -> },
             )
@@ -281,7 +281,7 @@ class ImportScreenTest {
         compose.show {
             ImportContent(
                 io.cosgriff.glovebox.data.db.VehicleEntity(id = 1, vin = null, year = 2019, make = "Toyota", model = "4Runner", createdOn = LocalDate.of(2023, 1, 1)),
-                torqueOnly = false, pickedName = "report.pdf", pickedPdf = true, problem = null, preview = ready, result = null,
+                only = null, pickedName = "report.pdf", pickedPdf = true, problem = null, preview = ready, result = null,
                 onBack = {}, onPick = {}, onInclude = { _, yes -> included = yes }, onImport = { _, mode, stop, keep -> imported = Triple(mode, stop, keep) },
                 onOpenTorqueSpecs = {}, onOpenSchedule = {}, onEnterLastDone = {}, onOpenMilestones = {}, onOpenHistory = { _, _ -> },
             )

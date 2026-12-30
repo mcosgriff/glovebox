@@ -25,11 +25,13 @@ Rules for the import format and schemas, schedule and history imports, the Carfa
   the preview listed it. **Never write a whole row from a copy read at preview time**; `SourceRulesTest` refuses a
   whole-row `@Update` or `@Upsert` of a vehicle, schedule item, torque spec or milestone.
 - **Every import starts from the vehicle it goes into** (#605, `ImportRoute.vehicleId`, never null); there is no
-  Settings → Import and no choosing a vehicle on the page. Service history, schedules, milestones and the Carfax PDF
-  come in from Vehicle details → Import service history; a sold vehicle's service history from its card on Archived
-  vehicles (a sold vehicle takes nothing else, `import_sold_only_history`); **torque specs only from the Torque &
-  fastener specs page** (#604, `ImportRoute.torqueOnly`). Vehicle details and the archived card refuse a torque
-  file, and the torque page's import refuses every other kind.
+  Settings → Import and no choosing a vehicle on the page. `ImportRoute.only` (#604, #650) is the kind a page takes:
+  the Torque & fastener specs, Schedule, Milestones and History pages each have an Import button (an
+  `ActionButtonGroup` beside Export) that opens the import with `only` set, and **that page refuses every other
+  kind** (`refusalFor`; a torque file is always sent to the torque page). Vehicle details (`only` null) takes service
+  history, schedules, milestones and the Carfax PDF, and refuses torque specs; a sold vehicle's service history also
+  comes in from its card on Archived vehicles and from its History (a sold vehicle takes nothing else,
+  `import_sold_only_history`). **Torque specs come in only from the torque page.**
 - Schedule import: a typical item is never matched or replaced; the only thing an import may change on one is to
   stop tracking it, unticked by default.
 - Versions are per kind (`ImportKind.version`); only `service-history` has more than version 1: version 2 adds

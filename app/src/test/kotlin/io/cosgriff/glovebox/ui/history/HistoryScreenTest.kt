@@ -68,9 +68,14 @@ class HistoryScreenTest {
     private fun SemanticsNodeInteractionsProvider.waitForNoText(text: String, substring: Boolean = false) =
         compose.waitUntil(TIMEOUT) { onAllNodes(androidx.compose.ui.test.hasText(text, substring = substring)).fetchSemanticsNodes().isEmpty() }
 
-    private fun show(vm: HistoryViewModel, opened: MutableList<Long> = mutableListOf(), sorting: MutableList<Long> = mutableListOf()) {
+    private fun show(
+        vm: HistoryViewModel,
+        opened: MutableList<Long> = mutableListOf(),
+        sorting: MutableList<Long> = mutableListOf(),
+        importing: MutableList<Long> = mutableListOf(),
+    ) {
         compose.setContent {
-            GloveboxTheme { HistoryScreen(onOpenRecord = { opened += it }, onSortCustom = { sorting += it }, vm = vm) }
+            GloveboxTheme { HistoryScreen(onOpenRecord = { opened += it }, onSortCustom = { sorting += it }, onImport = { importing += it }, vm = vm) }
         }
     }
 
@@ -386,5 +391,18 @@ class HistoryScreenTest {
         show(tab())
         compose.waitForText(string(R.string.history_no_vehicle))
         compose.onNodeWithText(string(R.string.history_export)).assertDoesNotExist()
+        compose.onNodeWithText(string(R.string.history_import)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `import sits beside export and opens the import for the vehicle shown`() = runBlocking {
+        val id = t.vehicle(model = "Corolla")
+        t.record(id, lines = listOf(line("Corolla wipers")))
+        val importing = mutableListOf<Long>()
+        show(tab(), importing = importing)
+        compose.waitForText("Corolla wipers")
+        compose.onNodeWithText(string(R.string.history_export)).assertExists()
+        compose.onNodeWithText(string(R.string.history_import)).performClick()
+        assertEquals(listOf(id), importing)
     }
 }

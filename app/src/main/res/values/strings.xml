@@ -1296,6 +1296,7 @@
 
     <!-- History (HistoryScreen) -->
     <string name="history_title">History</string>
+    <string name="history_import">Import</string>
     <string name="history_export">Export · PDF / MD</string>
     <!-- %1$s is the vehicle, %2$s how many records. -->
     <string name="history_subtitle">%1$s · %2$s</string>
@@ -1549,7 +1550,8 @@
     <string name="milestones_no_repeat">Doesn\'t repeat</string>
     <string name="milestones_repeat_detail">After the last milestone it starts again from the first</string>
     <string name="milestones_ends_detail">The table ends at its last milestone</string>
-    <string name="milestones_save_caption">A copy to keep, or to pass to someone with the same model. It holds this table and nothing about your vehicle or its history, and it isn\'t encrypted.</string>
+    <string name="milestones_files_caption">Import adds milestones from a JSON file; you see what it would change before anything is saved. Export saves this table as a file to keep, or to pass to someone with the same model. It holds this table and nothing about your vehicle or its history, and it isn\'t encrypted.</string>
+    <string name="milestones_import_caption">Import adds milestones from a JSON file; you see what it would change before anything is saved.</string>
     <string name="milestones_remove">Remove this table</string>
     <string name="milestones_use_known">Use the maker\'s table for the %1$s</string>
     <string name="milestones_in_place">%1$s It is then shown here in place of these.</string>
@@ -1608,7 +1610,8 @@
     <!-- %1$s is the list of items. -->
     <string name="schedule_missing">%1$s. They\'re added unticked, so tick the ones to track.</string>
     <string name="schedule_note">Unticked items stay here but don\'t remind you. The suggested intervals are common ones, not the manufacturer\'s: check your owner\'s manual and edit anything that differs.</string>
-    <string name="schedule_save_caption">A copy to keep, or to pass to someone with the same model. It holds the ticked items and their intervals as you have them, not when anything was last done and nothing else about your vehicle. They are your intervals, not the manufacturer\'s, and the file isn\'t encrypted.</string>
+    <string name="schedule_files_caption">Import adds schedule items from a JSON file; you see what it would change before anything is saved. Export saves the ticked items and their intervals as a file to keep, or to pass to someone with the same model. It holds your intervals, not the manufacturer\'s, not when anything was last done, and nothing else about your vehicle; it isn\'t encrypted.</string>
+    <string name="schedule_import_caption">Import adds schedule items from a JSON file; you see what it would change before anything is saved.</string>
     <string name="schedule_milestones_row">This schedule by mileage, with what was done</string>
     <string name="schedule_known_title">Reminders from the %1$s</string>
     <string name="schedule_known_added">Added as items of your own, ticked. You can edit or untick any of them afterwards.</string>
@@ -2417,6 +2420,15 @@
     <string name="import_torque_title">Import torque specs</string>
     <string name="import_torque_intro">Add rows to this vehicle\'s torque specs from a JSON file, or fill in ones that have no value yet. The file is checked first, and you see what it would do before anything is saved.</string>
     <string name="import_torque_only">This file isn\'t torque specs. Other files are imported from Settings → Import or the vehicle\'s details.</string>
+    <string name="import_schedule_title">Import schedule items</string>
+    <string name="import_schedule_intro">Add items to this vehicle\'s maintenance schedule from a JSON file. The file is checked first, and you see what it would do before anything is saved.</string>
+    <string name="import_schedule_only">This file isn\'t a maintenance schedule. Import other files from the vehicle\'s details.</string>
+    <string name="import_milestones_title">Import milestones</string>
+    <string name="import_milestones_intro">Add milestones to this vehicle\'s table from a JSON file. The file is checked first, and you see what it would do before anything is saved.</string>
+    <string name="import_milestones_only">This file isn\'t milestones. Import other files from the vehicle\'s details.</string>
+    <string name="import_history_title">Import service history</string>
+    <string name="import_history_intro">Add service records to this vehicle from a JSON file, or the service visits from a Carfax report saved as a PDF. The file is checked first, and you see what it would do before anything is saved.</string>
+    <string name="import_history_only">This file isn\'t service history. Import other files from the vehicle\'s details.</string>
     <string name="import_torque_elsewhere">This is a torque specs file. Import it from the vehicle\'s Torque &amp; fastener specs page.</string>
     <string name="import_add_new">Add new only</string>
     <string name="import_add_new_note">Yours stay exactly as they are</string>
@@ -2522,7 +2534,7 @@
         <item quantity="other">%1$s fill in a record you left empty</item>
     </plurals>
 
-    <!-- Save as an import file (SaveAsImportFile) -->
+    <!-- Import a file / Export a file (ImportExportFile) -->
     <string name="save_file_nothing">Nothing here can go in a file</string>
     <plurals name="save_file_left_out">
         <item quantity="one">%1$s can\'t go in the file</item>
@@ -2538,7 +2550,8 @@
         <item quantity="other">The other %1$s</item>
     </plurals>
     <string name="save_file_rest_button">Save the rest</string>
-    <string name="save_file_button">Save as an import file</string>
+    <string name="import_file_button">Import a file</string>
+    <string name="export_file_button">Export a file</string>
 
     <!-- Exports (AppExportWords): the PDF and Markdown files -->
     <string name="export_all_time">All time</string>

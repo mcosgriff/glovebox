@@ -79,7 +79,7 @@ class ImportViewModelTest {
         // A row that is only a name is filled; one the user typed differently is left as it is unless they choose to replace.
         g.db.torque().insert(TorqueSpecEntity(vehicleId = id, name = "Oil drain plug", category = "ENGINE"))
         g.db.torque().insert(TorqueSpecEntity(vehicleId = id, name = "Lug nuts", category = "WHEELS", newtonMeters = 123.0))
-        val vm = vm(ImportRoute(id, torqueOnly = true))
+        val vm = vm(ImportRoute(id, ImportKind.TORQUE_SPECS))
         pick(example("torque-specs.json"))
 
         val view = vm.ready().view
@@ -124,14 +124,40 @@ class ImportViewModelTest {
     }
 
     @Test
+    fun `a page of its own kind takes that kind and refuses the others`() = runTest {
+        val id = g.vehicle()
+        val pages = mapOf(
+            ImportKind.INTERVAL_SCHEDULE to ("interval-schedule.json" to R.string.import_schedule_only),
+            ImportKind.MILESTONE_SCHEDULE to ("milestone-schedule.json" to R.string.import_milestones_only),
+            ImportKind.SERVICE_HISTORY to ("service-history.json" to R.string.import_history_only),
+        )
+        for ((kind, own) in pages) {
+            val (file, refusal) = own
+            val page = vm(ImportRoute(id, kind))
+            assertEquals(kind, page.only)
+            // Any other kind of file is refused, with this page's words.
+            val other = pages.values.first { it.first != file }.first
+            pick(example(other))
+            val refused = ImportPreview.Refused(res.getString(refusal))
+            assertEquals(refused, page.preview.awaitValue { it == refused })
+            // A torque file is sent to the torque page.
+            pick(example("torque-specs.json"))
+            val elsewhere = ImportPreview.Refused(res.getString(R.string.import_torque_elsewhere))
+            assertEquals(elsewhere, page.preview.awaitValue { it == elsewhere })
+            pick(example(file))
+            assertEquals(kind, page.ready().view.kind)
+        }
+    }
+
+    @Test
     fun `torque specs come in only from the torque page, which takes nothing else`() = runTest {
         val id = g.vehicle()
         val details = vm(ImportRoute(id))
         pick(example("torque-specs.json"))
         assertEquals(ImportPreview.Refused(res.getString(R.string.import_torque_elsewhere)), details.preview.awaitValue { it is ImportPreview.Refused })
 
-        val torquePage = vm(ImportRoute(id, torqueOnly = true))
-        assertTrue(torquePage.torqueOnly)
+        val torquePage = vm(ImportRoute(id, ImportKind.TORQUE_SPECS))
+        assertEquals(ImportKind.TORQUE_SPECS, torquePage.only)
         pick(example("interval-schedule.json"))
         assertEquals(ImportPreview.Refused(res.getString(R.string.import_torque_only)), torquePage.preview.awaitValue { it is ImportPreview.Refused })
         pick(example("torque-specs.json"))
@@ -277,7 +303,7 @@ class ImportViewModelTest {
     @Test
     fun `picking another file starts again with nothing ticked and no result`() = runTest {
         val id = g.vehicle()
-        val vm = vm(ImportRoute(id, torqueOnly = true))
+        val vm = vm(ImportRoute(id, ImportKind.TORQUE_SPECS))
         pick(example("torque-specs.json"))
         vm.importAndWait(vm.ready(), ImportMode.ADD_NEW)
         vm.pick()
