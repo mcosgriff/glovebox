@@ -1,4 +1,5 @@
-# Runs on every pull request and push to main, on GitHub's runners (free for a public repository).
+# Runs on every pull request and push to main, on GitHub's runners (free for a public repository), but its
+# jobs run only for a change they can affect (the `changes` job). The end-to-end test is end-to-end.yml.
 # Action versions are pinned to commit SHAs; Dependabot keeps them current.
 name: ci
 
@@ -18,11 +19,44 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Which of the three jobs below the change can affect, from the files each one reads
+  # (.github/scripts/ci-changes.sh, which says why this isn't `paths:`). A dispatched run, which is how
+  # dependabot-verification.yml starts CI, runs all three.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      unit-tests: ${{ steps.diff.outputs.unit_tests }}
+      lint: ${{ steps.diff.outputs.lint }}
+      release-build: ${{ steps.diff.outputs.release_build }}
+    steps:
+      # The whole history without file contents: enough for the names a diff changes.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          case "$EVENT" in
+            pull_request) .github/scripts/ci-changes.sh "$PR_BASE" "$PR_HEAD" ;;
+            push) .github/scripts/ci-changes.sh "$BEFORE" "$AFTER" ;;
+            *) .github/scripts/ci-changes.sh ;;
+          esac | tee -a "$GITHUB_OUTPUT"
+
   # The checks that must pass to merge run as three jobs side by side (unit tests, lint, the release
   # build), so a run takes as long as the slowest of them rather than all of them in a row. `build`
   # waits for the three and is the one check main's ruleset requires; a job added here that must pass
-  # goes in its `needs`.
+  # goes in its `needs`, and its files in ci-changes.sh.
   unit-tests:
+    needs: changes
+    if: needs.changes.outputs.unit-tests == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -78,6 +112,8 @@ jobs:
           if-no-files-found: ignore
 
   lint:
+    needs: changes
+    if: needs.changes.outputs.lint == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -104,6 +140,8 @@ jobs:
           if-no-files-found: ignore
 
   release-build:
+    needs: changes
+    if: needs.changes.outputs.release-build == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -138,10 +176,11 @@ jobs:
             exit 1
           fi
 
-  # The check main's ruleset requires: it passes only when every job it needs passed. `always()` so it
-  # still reports (as a failure) when one of them fails or is cancelled, instead of being skipped.
+  # The check main's ruleset requires: it passes only when every job it needs passed or was skipped
+  # because the change can't affect it. `always()` so it still reports (as a failure) when one of them
+  # fails or is cancelled, or `changes` itself fails, instead of being skipped.
   build:
-    needs: [unit-tests, lint, release-build]
+    needs: [changes, unit-tests, lint, release-build]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
@@ -151,57 +190,8 @@ jobs:
         run: |
           echo "Results: $RESULTS"
           for r in $RESULTS; do
-            if [ "$r" != "success" ]; then
+            if [ "$r" != "success" ] && [ "$r" != "skipped" ]; then
               echo "::error::A required job did not succeed ($RESULTS)."
               exit 1
             fi
           done
-
-  # The app driven on an emulator, from first launch to a restored backup (EndToEndTest), and the
-  # text reader on real native code (TextReaderTest). A fresh emulator every run, so the tests' rule
-  # of only running on a fresh install holds. connectedDebugAndroidTest is fine here: it uninstalls
-  # the app afterwards, which only matters on a device that has someone's data on it.
-  end-to-end:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-
-      # Hardware acceleration for the emulator on GitHub's Linux runners.
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      - name: Build the app and its tests
-        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
-
-      - name: Tests on an emulator
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          # A phone-sized screen; the default is a small one that puts most of each screen below the fold.
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
-          script: ./gradlew :app:connectedDebugAndroidTest
-
-      - name: Upload test report
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: end-to-end-report
-          path: app/build/reports/androidTests/connected/
-          if-no-files-found: ignore
