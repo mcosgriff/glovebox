@@ -52,7 +52,7 @@ The one exception is `GradleDependency` (a newer library version): only the week
 - **On-device tests** (`app/src/androidTest`): `TextReaderTest` and `EndToEndTest` (first launch through the
   maker's schedule, "Log it", a mileage update, a backup and its restore). `EndToEndTest` finds things by the
   words on screen, so change it with the wording; it turns airplane mode on and **skips itself unless the
-  welcome screen shows**, because it ends by replacing everything. CI runs both (`end-to-end` in `ci.yml`).
+  welcome screen shows**, because it ends by replacing everything. CI runs both (`end-to-end.yml`).
   Locally, only on a throwaway emulator (the `Glovebox_E2E` AVD), never the one with test data:
   `./gradlew :app:installDebug :app:installDebugAndroidTest`, then
   `adb shell am instrument -w io.cosgriff.glovebox.debug.test/androidx.test.runner.AndroidJUnitRunner`.
@@ -61,6 +61,12 @@ The one exception is `GradleDependency` (a newer library version): only the week
   self-hosted runners (thelio's) here:** on a public repository anyone's pull request would run code on them, and
   thelio's runner pool refuses public repositories anyway. The dependency review and the scorecard are skipped
   if the repository is ever private again.
+- **CI runs only the checks a change can affect.** `ci.yml` always runs, because its `build` is the check main's
+  ruleset requires and `release.yml` waits for it; its `changes` job decides from the files each job reads
+  (`.github/scripts/ci-changes.sh`) which of unit tests, lint and the release build run, and a skipped one counts
+  as passed. `end-to-end.yml` and `dependencies.yml` (plus Mondays) use `paths:`. **A job that starts reading
+  another file needs it in that list**, or a change to that file alone goes unchecked: the unit tests read
+  `docs/import/`, the build reads `version.txt` and `LICENSE`. A change to docs, `design/` or `site/` runs none.
 - **Baseline profile** (#222): `./gradlew :app:generateReleaseBaselineProfile` runs the journeys in
   `:baselineprofile` on a Gradle managed emulator (`pixel6Api34`, never one with data on it) and writes
   `app/src/release/generated/baselineProfiles/`; commit those. Regenerate when screens change a lot, not on

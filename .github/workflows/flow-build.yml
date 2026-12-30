@@ -52,8 +52,12 @@ jobs:
           tools: Bash(./gradlew:*),Bash(uv:*)
           instructions: |
             - Follow CLAUDE.md and CODING_STANDARDS.md. The JDK and the Android SDK are installed; there's no emulator, so
-              leave the on-device tests to CI. Add tests, and before you finish run `./gradlew build`. After a change
-              meant to alter a screen, record the screenshots and look at each one that changed.
+              leave the on-device tests to CI. Add tests. While you work, run only the tests for what you changed
+              (`./gradlew :domain:test`, or one module's or class's tests with `--tests`), not the whole build.
+              Before you finish, run the full check for each side you changed: `./gradlew build` for anything the
+              Gradle build reads (the modules, `gradle/`, the build files, `version.txt`, `docs/import/`), and
+              `uv run scripts/test_bulletins.py` for `scripts/`. A change only to other docs needs neither. After a
+              change meant to alter a screen, record the screenshots and look at each one that changed.
             - Before you open the pull request, run `./gradlew koverXmlReportCoverage` and look up the lines you changed
               in build/reports/kover/reportCoverage.xml. Add tests for the ones that no test runs, where a test would
               catch a real mistake. Never write a test only to raise the figure.

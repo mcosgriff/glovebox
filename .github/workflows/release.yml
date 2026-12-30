@@ -21,7 +21,9 @@ jobs:
   # release waits for that run instead of repeating it after approval. This job is outside the `release`
   # environment, so a red CI stops the release before anyone is asked to approve it. release-please.yml
   # starts this workflow as the release PR merges, while CI on the same commit is still running, so it
-  # waits for CI to finish. A failed or cancelled CI run: re-run it, then re-run this workflow.
+  # waits for CI to finish. A failed or cancelled CI run: re-run it, then re-run this workflow. ci.yml has
+  # no `paths:` and runs on every push to main (its jobs skip what a change can't affect), so a tag's commit
+  # always has a run to wait for; a release commit changes version.txt, which every Gradle job reads.
   ci-green:
     # Only ever build a release from a version tag (`build` needs this job, so it is skipped too).
     if: startsWith(github.ref, 'refs/tags/v')

@@ -5,6 +5,9 @@
 # and the review fails the PR if it adds a dependency with a known vulnerability or a licence that
 # .github/dependency-review-config.yml doesn't allow.
 #
+# It runs only when what decides the graph changes, and once a week on main, which sends main's graph again
+# without a change.
+#
 # Only the release runtime classpaths are sent: what goes into the APK. Build plugins and test
 # libraries aren't distributed, so their licences don't bind the app, and Gradle's dependency
 # verification already checks that every jar, theirs included, is the one in verification-metadata.xml.
@@ -12,8 +15,30 @@ name: dependencies
 
 on:
   pull_request:
+    paths:
+      # What decides the dependency graph: the version catalog and build files that declare dependencies, the
+      # repositories (settings.gradle.kts), the Gradle version, and the verification metadata, without which
+      # resolution fails. Plus the review's own config and this file.
+      - 'gradle/libs.versions.toml'
+      - 'gradle/verification-metadata.xml'
+      - 'gradle/wrapper/gradle-wrapper.properties'
+      - '**/*.gradle.kts'
+      - 'gradle.properties'
+      - '.github/dependency-review-config.yml'
+      - '.github/workflows/dependencies.yml'
   push:
     branches: [main]
+    paths:
+      - 'gradle/libs.versions.toml'
+      - 'gradle/verification-metadata.xml'
+      - 'gradle/wrapper/gradle-wrapper.properties'
+      - '**/*.gradle.kts'
+      - 'gradle.properties'
+      - '.github/dependency-review-config.yml'
+      - '.github/workflows/dependencies.yml'
+  schedule:
+    # Mondays, 07:43 UTC: the graph of main, sent again.
+    - cron: '43 7 * * 1'
   # Started by dependabot-verification.yml on a Dependabot branch it has pushed to, in place of
   # the pull_request run that a GITHUB_TOKEN push doesn't start. Reviewed against main.
   workflow_dispatch:
@@ -31,9 +56,9 @@ concurrency:
 #   submit  runs no Gradle and sends that graph to GitHub.
 jobs:
   # GitHub offers the review only to public repositories on this plan, and off main the graph is only for the
-  # review, so a private repository runs none of the three there.
+  # review, so a private repository runs none of the three there. The weekly run only sends main's graph.
   graph:
-    if: github.event_name == 'push' || !github.event.repository.private
+    if: github.event_name == 'push' || github.event_name == 'schedule' || !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,7 +89,7 @@ jobs:
           dependency-graph: download-and-submit
 
   review:
-    if: github.event_name != 'push'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     needs: submit
     runs-on: ubuntu-latest
     steps:

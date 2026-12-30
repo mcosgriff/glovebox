@@ -97,7 +97,7 @@ with `--bundle`.
 - Android auto-backup and device transfer are disabled; the app's own password-protected backup file
   is the only way to move data to a new phone.
 - Delete all data destroys the Keystore keys first (crypto-erase), then deletes the files.
-- No trackers: every pull request and every release is scanned with
+- No trackers: every pull request that changes the app, and every release, is scanned with
   [Exodus Privacy](https://exodus-privacy.eu.org)'s tracker scanner
   ([`exodus-standalone`](https://github.com/Exodus-Privacy/exodus-standalone)), and a tracker, or a
   permission not in [`.github/privacy/permissions.txt`](.github/privacy/permissions.txt), stops the
@@ -171,7 +171,8 @@ Glovebox is written with an AI coding assistant, and this says how, so nobody ha
   myself; the assistant can open one but never merges.
 - **It is tested, by machine and by hand.** The business rules live in a pure Kotlin module with unit
   tests, database migrations are tested against every past schema, and an end-to-end test drives the
-  app on an emulator from first launch to restoring a backup. CI runs all of it on every pull request.
+  app on an emulator from first launch to restoring a backup. CI runs each of these on every pull request that
+  can affect it.
   Then I use the change on a real phone with a real vehicle, and send back what is wrong.
 - **What it relies on is checked, not assumed.** A library has to make no network calls and carry no
   trackers: Google's ML Kit was turned down for its usage logging, and the barcode and text readers
