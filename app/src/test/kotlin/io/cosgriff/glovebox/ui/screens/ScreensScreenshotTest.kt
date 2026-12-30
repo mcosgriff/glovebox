@@ -348,7 +348,7 @@ class ScreensScreenshotTest(private val shade: Shade) {
     fun history() = compose.shoot("history", shade) {
         HistoryContent(
             Fixtures.history, chosenFilter = null, order = HistoryOrder(), fresh = null, archived = false, today = Fixtures.TODAY,
-            onOpenRecord = {}, onBack = null, onExport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
+            onOpenRecord = {}, onBack = null, onExport = {}, onImport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
             onSortCustom = {}, view = HistoryView.LIST,
         )
     }
@@ -358,7 +358,7 @@ class ScreensScreenshotTest(private val shade: Shade) {
     fun historyJob() = compose.shoot("history_job", shade) {
         HistoryContent(
             Fixtures.historyJobs, chosenFilter = "engine", order = HistoryOrder(), fresh = null, archived = false, today = Fixtures.TODAY,
-            onOpenRecord = {}, onBack = null, onExport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
+            onOpenRecord = {}, onBack = null, onExport = {}, onImport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
             chosenJob = "oil", view = HistoryView.LIST,
         )
     }
@@ -372,7 +372,7 @@ class ScreensScreenshotTest(private val shade: Shade) {
     fun historyTop() = compose.shoot("history_top", shade, withinOneStep = true) {
         HistoryContent(
             Fixtures.longHistory, chosenFilter = null, order = HistoryOrder(), fresh = null, archived = false, today = Fixtures.TODAY,
-            onOpenRecord = {}, onBack = null, onExport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
+            onOpenRecord = {}, onBack = null, onExport = {}, onImport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
             view = HistoryView.LIST, listState = rememberLazyListState(initialFirstVisibleItemIndex = 12),
         )
     }
@@ -382,7 +382,7 @@ class ScreensScreenshotTest(private val shade: Shade) {
     fun historyTimeline() = compose.shoot("history_timeline", shade) {
         HistoryContent(
             Fixtures.historyTimeline, chosenFilter = null, order = HistoryOrder(), fresh = null, archived = false, today = Fixtures.TODAY,
-            onOpenRecord = {}, onBack = null, onExport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
+            onOpenRecord = {}, onBack = null, onExport = {}, onImport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
             onSortCustom = {}, view = HistoryView.TIMELINE, onLogIt = { _, _ -> },
         )
     }
@@ -392,7 +392,7 @@ class ScreensScreenshotTest(private val shade: Shade) {
     fun historyTimelineVisit() = compose.shoot("history_timeline_visit", shade) {
         HistoryContent(
             Fixtures.historyWithVisit, chosenFilter = null, order = HistoryOrder(), fresh = null, archived = false, today = Fixtures.TODAY,
-            onOpenRecord = {}, onBack = null, onExport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
+            onOpenRecord = {}, onBack = null, onExport = {}, onImport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
             view = HistoryView.TIMELINE,
         )
     }
@@ -410,7 +410,7 @@ class ScreensScreenshotTest(private val shade: Shade) {
     fun historySearch() = compose.shoot("history_search", shade) {
         HistoryContent(
             Fixtures.history, chosenFilter = null, order = HistoryOrder(), fresh = null, archived = false, today = Fixtures.TODAY,
-            onOpenRecord = {}, onBack = null, onExport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
+            onOpenRecord = {}, onBack = null, onExport = {}, onImport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
             search = "rotation", view = HistoryView.LIST,
         )
     }
@@ -419,7 +419,7 @@ class ScreensScreenshotTest(private val shade: Shade) {
     fun historyNoMatch() = compose.shoot("history_no_match", shade) {
         HistoryContent(
             Fixtures.history, chosenFilter = null, order = HistoryOrder(), fresh = null, archived = false, today = Fixtures.TODAY,
-            onOpenRecord = {}, onBack = null, onExport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
+            onOpenRecord = {}, onBack = null, onExport = {}, onImport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
             search = "serpentine", view = HistoryView.LIST,
         )
     }
@@ -429,7 +429,7 @@ class ScreensScreenshotTest(private val shade: Shade) {
     fun historyPriced() = compose.shoot("history_priced", shade) {
         HistoryContent(
             Fixtures.historyPriced, chosenFilter = null, order = HistoryOrder(), fresh = null, archived = false, today = Fixtures.TODAY,
-            onOpenRecord = {}, onBack = null, onExport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
+            onOpenRecord = {}, onBack = null, onExport = {}, onImport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
             onSortCustom = {}, view = HistoryView.LIST,
         )
     }
@@ -438,7 +438,7 @@ class ScreensScreenshotTest(private val shade: Shade) {
     fun historyVisit() = compose.shoot("history_visit", shade) {
         HistoryContent(
             Fixtures.historyWithVisit, chosenFilter = null, order = HistoryOrder(), fresh = null, archived = false, today = Fixtures.TODAY,
-            onOpenRecord = {}, onBack = null, onExport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
+            onOpenRecord = {}, onBack = null, onExport = {}, onImport = {}, onChooseVehicle = {}, onChooseFilter = {}, onChooseOrder = {},
             onSortCustom = {}, view = HistoryView.LIST,
         )
     }
@@ -446,7 +446,7 @@ class ScreensScreenshotTest(private val shade: Shade) {
     @Test
     fun importPreview() = compose.shoot("import_history", shade) {
         ImportContent(
-            vehicle = Fixtures.history.vehicles.first(), torqueOnly = false,
+            vehicle = Fixtures.history.vehicles.first(), only = null,
             pickedName = "history.json", pickedPdf = false, problem = null, preview = Fixtures.importPreview, result = null,
             onBack = {}, onPick = {}, onInclude = { _, _ -> }, onImport = { _, _, _, _ -> },
             onOpenTorqueSpecs = {}, onOpenSchedule = {}, onEnterLastDone = {}, onOpenMilestones = {}, onOpenHistory = { _, _ -> },
@@ -575,7 +575,7 @@ class ScreensScreenshotTest(private val shade: Shade) {
     fun schedule() = compose.shoot("schedule", shade) {
         ScheduleContent(
             Fixtures.schedule, hasMilestoneTable = false,
-            onBack = {}, onSetUp = {}, onEnterLastDone = {}, onOpenMilestones = {},
+            onBack = {}, onSetUp = {}, onEnterLastDone = {}, onOpenMilestones = {}, onImport = {},
             onSetTracked = { _, _ -> }, onEdit = {}, onAddOwn = {}, onAddKnown = {}, onAddMissing = {},
             onChooseSevereUse = {}, onChooseE85Use = {}, onSetAllTracked = {}, onWriteFile = { WrittenFile(null, 0) }, onSaveFile = {},
         )
@@ -585,7 +585,7 @@ class ScreensScreenshotTest(private val shade: Shade) {
     fun scheduleE85() = compose.shoot("schedule_e85", shade) {
         ScheduleContent(
             Fixtures.flexSchedule, hasMilestoneTable = false,
-            onBack = {}, onSetUp = {}, onEnterLastDone = {}, onOpenMilestones = {},
+            onBack = {}, onSetUp = {}, onEnterLastDone = {}, onOpenMilestones = {}, onImport = {},
             onSetTracked = { _, _ -> }, onEdit = {}, onAddOwn = {}, onAddKnown = {}, onAddMissing = {},
             onChooseSevereUse = {}, onChooseE85Use = {}, onSetAllTracked = {}, onWriteFile = { WrittenFile(null, 0) }, onSaveFile = {},
         )
@@ -594,7 +594,7 @@ class ScreensScreenshotTest(private val shade: Shade) {
     @Test
     fun milestones() = compose.shoot("milestones", shade) {
         MilestonesContent(
-            Fixtures.milestones, onBack = {}, onOpenRecord = {},
+            Fixtures.milestones, onBack = {}, onOpenRecord = {}, onImport = {},
             onEdit = {}, onShowMore = {}, onAddMilestone = {}, onChangeRepeat = {}, onSaveFile = {}, onRemove = {}, onAddKnown = {},
         )
     }
@@ -602,7 +602,7 @@ class ScreensScreenshotTest(private val shade: Shade) {
     @Test
     fun milestonesContinued() = compose.shoot("milestones_continued", shade) {
         MilestonesContent(
-            Fixtures.milestonesContinued, onBack = {}, onOpenRecord = {},
+            Fixtures.milestonesContinued, onBack = {}, onOpenRecord = {}, onImport = {},
             onEdit = {}, onShowMore = {}, onAddMilestone = {}, onChangeRepeat = {}, onSaveFile = {}, onRemove = {}, onAddKnown = {},
         )
     }

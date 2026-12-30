@@ -47,6 +47,7 @@ class ScheduleScreenTest {
     private var setUp: Long? = null
     private var lastDone: Long? = null
     private var milestones: Long? = null
+    private var importing: Long? = null
     private var opened: Long? = null
 
     private lateinit var vm: ScheduleViewModel
@@ -61,7 +62,7 @@ class ScheduleScreenTest {
         compose.show {
             ScheduleScreen(
                 onBack = {}, onOpenRecord = { opened = it }, onSetUp = { setUp = it }, onEnterLastDone = { lastDone = it },
-                onOpenMilestones = { milestones = it }, vm = vm,
+                onOpenMilestones = { milestones = it }, onImport = { importing = it }, vm = vm,
             )
         }
     }
@@ -103,6 +104,15 @@ class ScheduleScreenTest {
         val rows = world.items(id)
         assertTrue(rows.first { it.id == typical.getValue("rotation") }.tracked)
         assertTrue(rows.none { it.id == typical.getValue("oil") })
+    }
+
+    @Test
+    fun `import is offered on the schedule, empty or not, and opens the import for the vehicle`() {
+        val id = world.vehicle(ScheduleFixtures.hatch())
+        show(id)
+        compose.waitFor(text(R.string.schedule_empty))
+        compose.onNodeWithText(text(R.string.import_file_button)).performScrollTo().performClick()
+        assertEquals(id, importing)
     }
 
     @Test

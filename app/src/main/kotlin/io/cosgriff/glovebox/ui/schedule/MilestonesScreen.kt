@@ -74,7 +74,7 @@ import io.cosgriff.glovebox.domain.ImportedMilestone
 import io.cosgriff.glovebox.domain.MilestoneEdits
 import io.cosgriff.glovebox.domain.MilestoneExport
 import io.cosgriff.glovebox.ui.export.ExportSaver
-import io.cosgriff.glovebox.ui.export.SaveAsImportFile
+import io.cosgriff.glovebox.ui.export.ImportExportFile
 import io.cosgriff.glovebox.domain.MilestoneJobStatus
 import io.cosgriff.glovebox.domain.SavedMilestone
 import io.cosgriff.glovebox.domain.MilestonePlace
@@ -93,6 +93,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class MilestonesState(
+    val vehicleId: Long,
     val vehicleName: String,
     val milestones: List<MilestoneStatus>,
     /** Miles the vehicle has really covered; null with no reading yet. */
@@ -158,6 +159,7 @@ class MilestonesViewModel @Inject constructor(
         val vehicle = log.vehicle
         val view = VehicleMilestones.of(log, rows, lists, count)
         MilestonesState(
+            vehicleId = vehicle.id,
             vehicleName = vehicle.shortName(),
             milestones = view.milestones,
             current = view.current,
@@ -249,7 +251,13 @@ class MilestonesViewModel @Inject constructor(
 
 /** No rendering on the canvas; follows the Maintenance schedule screen it opens from. */
 @Composable
-fun MilestonesScreen(onBack: () -> Unit, onOpenRecord: (recordId: Long) -> Unit, vm: MilestonesViewModel = hiltViewModel()) {
+fun MilestonesScreen(
+    onBack: () -> Unit,
+    onOpenRecord: (recordId: Long) -> Unit,
+    /** Opens the import for this vehicle's milestones (#650). */
+    onImport: (vehicleId: Long) -> Unit,
+    vm: MilestonesViewModel = hiltViewModel(),
+) {
     val state = vm.state.collectAsStateWithLifecycle().value ?: return // first frame while loading
     val scheme = MaterialTheme.colorScheme
     val unit = state.unit
@@ -308,6 +316,7 @@ fun MilestonesScreen(onBack: () -> Unit, onOpenRecord: (recordId: Long) -> Unit,
 
     MilestonesContent(
         state, onBack, onOpenRecord,
+        onImport = { onImport(state.vehicleId) },
         onEdit = vm::edit, onShowMore = vm::showMore, onAddMilestone = vm::addMilestone, onChangeRepeat = { repeating = true },
         onSaveFile = vm::saveAsFile, onRemove = { removing = true }, onAddKnown = vm::addKnown,
     )
@@ -319,6 +328,7 @@ internal fun MilestonesContent(
     state: MilestonesState,
     onBack: () -> Unit,
     onOpenRecord: (recordId: Long) -> Unit,
+    onImport: () -> Unit,
     /** Opens the editor on the user's own milestone at that mileage. */
     onEdit: (atMiles: Int) -> Unit,
     onShowMore: () -> Unit,
@@ -498,8 +508,9 @@ internal fun MilestonesContent(
                     }
                 }
                 item {
-                    SaveAsImportFile(
-                        caption = stringResource(R.string.milestones_save_caption),
+                    ImportExportFile(
+                        caption = stringResource(R.string.milestones_files_caption),
+                        onImport = onImport,
                         write = { MilestoneExport.written(state.table, state.repeatsEveryMiles, unit) },
                         onSave = onSaveFile,
                     )
@@ -524,6 +535,9 @@ internal fun MilestonesContent(
                             )
                         }
                     }
+                }
+                item {
+                    ImportExportFile(caption = stringResource(R.string.milestones_import_caption), onImport = onImport)
                 }
                 item {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {

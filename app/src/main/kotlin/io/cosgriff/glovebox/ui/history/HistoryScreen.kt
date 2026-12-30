@@ -70,6 +70,8 @@ import io.cosgriff.glovebox.domain.LogEdits
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.BorderStroke
 import io.cosgriff.glovebox.ui.theme.PlexMono
+import io.cosgriff.glovebox.ui.components.ActionButtonGroup
+import io.cosgriff.glovebox.ui.components.GroupAction
 import io.cosgriff.glovebox.ui.export.ExportSheet
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -311,6 +313,8 @@ fun HistoryScreen(
     onBack: (() -> Unit)? = null,
     /** Log service with that job ticked, from the timeline's next reminder. */
     onLogIt: ((vehicleId: Long, scheduleItemId: Long) -> Unit)? = null,
+    /** Opens an import of service history into that vehicle, beside Export (#650). */
+    onImport: ((vehicleId: Long) -> Unit)? = null,
     vm: HistoryViewModel = hiltViewModel(),
 ) {
     val state = vm.state.collectAsStateWithLifecycle().value ?: return // first frame while loading
@@ -326,6 +330,7 @@ fun HistoryScreen(
         onChooseOrder = vm::chooseOrder, chosenJob = vm.job, onChooseJob = vm::chooseJob, search = vm.search, onSearch = vm::search,
         onSortCustom = onSortCustom?.let { open -> state.vehicle?.let { v -> { open(v.id) } } },
         view = vm.view, onChooseView = vm::chooseView, onLogIt = onLogIt,
+        onImport = onImport?.let { open -> state.vehicle?.let { v -> { open(v.id) } } },
     )
 }
 
@@ -355,6 +360,8 @@ internal fun HistoryContent(
     view: HistoryView = HistoryView.TIMELINE,
     onChooseView: (HistoryView) -> Unit = {},
     onLogIt: ((vehicleId: Long, scheduleItemId: Long) -> Unit)? = null,
+    /** Null where nothing can be imported. */
+    onImport: (() -> Unit)? = null,
     /** Where each view is scrolled to; given only by tests that start part way down. */
     listState: LazyListState = rememberLazyListState(),
     timelineState: LazyListState = rememberLazyListState(),
@@ -419,9 +426,16 @@ internal fun HistoryContent(
                     Text(stringResource(R.string.history_title), Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium)
                     // The title gives way first: the toggle and Export keep their 48dp.
                     if (state.vehicle != null && state.records.isNotEmpty()) HistoryViewToggle(view, onChooseView)
-                    if (state.vehicle != null) {
+                    if (state.vehicle != null && onImport == null) {
                         InkOutlinedButton(onClick = onExport, modifier = Modifier.heightIn(min = 48.dp), quiet = true) { Text(stringResource(R.string.history_export)) }
                     }
+                }
+                // Import and Export as one group under the title, as on the torque page (#650).
+                if (state.vehicle != null && onImport != null) {
+                    ActionButtonGroup(
+                        listOf(GroupAction(stringResource(R.string.history_import), onImport), GroupAction(stringResource(R.string.history_export), onExport)),
+                        Modifier.padding(vertical = 6.dp),
+                    )
                 }
                 state.vehicle?.let { v ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
