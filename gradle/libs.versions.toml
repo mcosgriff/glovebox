@@ -2,9 +2,9 @@
 # Built with Android Studio; keep AGP current via Studio's AGP Upgrade Assistant.
 agp = "9.4.1"
 kotlin = "2.4.21"
-ksp = "2.3.12"
+ksp = "2.3.16"
 coroutines = "1.11.0"
-serialization = "1.11.0"
+serialization = "1.13.0"
 
 core-ktx = "1.20.0"
 activity-compose = "1.13.0"
@@ -35,7 +35,7 @@ bouncycastle = "1.86"
 # Build tools only (#273): AGP 9.4 brings older httpclient onto the build classpath; held at the last 4.x.
 httpclient = "4.5.14"
 
-hilt = "2.60.1"
+hilt = "2.61"
 # Build-time only: lists the bundled libraries and their licences for the About screen. No runtime library is added.
 aboutlibraries = "15.3.0"
 hilt-androidx = "1.4.0"
