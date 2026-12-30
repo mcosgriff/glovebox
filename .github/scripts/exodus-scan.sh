@@ -6,7 +6,7 @@
 #
 # Writes <out-dir>/exodus.json (the scanner's report) and <out-dir>/exodus-summary.md (a few lines
 # for release notes). The container sees a copy of the APK and nothing else of the checkout.
-# Without Docker (thelio's runners) the same scanner runs with uv instead: exodus-analyze.py.
+# Without Docker the same scanner runs with uv instead: exodus-analyze.py.
 #
 # The scanner matches the APK's code against Exodus's list of known tracker signatures, which it
 # fetches when it runs. It finds libraries, not behaviour: "0 trackers" is what it can say, not
