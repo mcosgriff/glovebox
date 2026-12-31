@@ -44,7 +44,10 @@ of the lists; how each one was made is recorded on its own page, `known-schedule
    logged (replace, rotate, lubricate). Of the inspections, only the differential and transfer case oil
    checks are reminders, on every list whose guide prints them (the owner asked for them on the 4Runner on
    2026-10-13, and for every vehicle with a differential on 2026-10-23, #33); logging a change of one counts
-   as its check. A list doesn't turn other inspections into reminders.
+   as its check. A list doesn't turn other inspections into reminders, **with one exception: a job the guide
+   starts past the table's last column** ("at 150,000 miles, then every 20,000") is an `additional` reminder
+   with `firstAtMiles`, even when it is a check, because the table can't show it (the owner, 2026-10-31,
+   #551: "if the manual only goes to 150,000 miles, maintenance does not stop").
    **A job the guide lists only under special operating conditions is a reminder that is only for
    severe use** (`severeOnly`): it is in the schedule with the guide's interval, named with its
    condition, and reminds only while "How do you drive it?" is on Severe. On normal use it stays on the
@@ -496,6 +499,7 @@ One page per list, named by its `id`:
 - [Volkswagen ID.4, 2022](known-schedules/volkswagen-id4-2022.md) (`volkswagen-id4-2022`)
 - [Volkswagen ID.4, 2023–2026](known-schedules/volkswagen-id4-2023-2026.md) (`volkswagen-id4-2023-2026`)
 - [Volkswagen Jetta 1.4T, 2016 (Mk6)](known-schedules/volkswagen-jetta-2016-1.4t.md) (`volkswagen-jetta-2016-1.4t`)
+- [Volkswagen Jetta 1.4T, 2018 (Mk6)](known-schedules/volkswagen-jetta-2018-1.4t.md) (`volkswagen-jetta-2018-1.4t`)
 - [Volkswagen Jetta 1.4T, 2019 (Mk7)](known-schedules/volkswagen-jetta-2019-1.4t.md) (`volkswagen-jetta-2019-1.4t`)
 - [Volkswagen Jetta 1.4T, 2020–2021 (Mk7)](known-schedules/volkswagen-jetta-2020-2021-1.4t.md) (`volkswagen-jetta-2020-2021-1.4t`)
 - [Volkswagen Jetta 1.8T, 2014–2015 (Mk6)](known-schedules/volkswagen-jetta-2014-2015-1.8t.md) (`volkswagen-jetta-2014-2015-1.8t`)

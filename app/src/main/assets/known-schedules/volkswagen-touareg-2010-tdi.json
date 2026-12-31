@@ -876,5 +876,12 @@
       "rule": "time-only",
       "service": "brake-fluid"
     }
+  ],
+  "additional": [
+    {
+      "name": "Check AdBlue level and top up (from 125,000 miles)",
+      "everyMiles": 5000,
+      "firstAtMiles": 125000
+    }
   ]
 }
