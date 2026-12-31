@@ -1,0 +1,32 @@
+name: Flow CI
+
+# When CI fails on a pull request that flow built and the review is happy with, it goes back to be fixed. How is in
+# mcosgriff/flow-actions.
+
+on:
+  workflow_run:
+    workflows: [ci, dependencies, end-to-end, pr-title] # every workflow that checks pull requests, except flow's own
+    types: [completed]
+
+concurrency:
+  group: flow-ci-${{ github.event.workflow_run.head_branch }} # so that two failures don't start two fixes
+  cancel-in-progress: false
+
+permissions:
+  actions: write # to start the fix
+  issues: read
+  pull-requests: write # to say that it waits
+
+jobs:
+  ci:
+    name: Send it back
+    if: >-
+      (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'timed_out') &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'issue-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Not pinned, as in flow-build.yml: flow-actions is the owner's own repository.
+      - uses: mcosgriff/flow-actions/ci@main
