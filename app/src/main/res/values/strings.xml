@@ -2391,7 +2391,7 @@
     <string name="import_carfax_report">Carfax report</string>
     <string name="import_too_big">That file is too big to be an import file (the most is 2 MB).</string>
     <string name="import_file">Import file</string>
-    <string name="import_sold_only_history">A sold vehicle only takes service history. Choose a vehicle in your garage for this file.</string>
+    <string name="import_sold_only_history">A sold vehicle only takes service history. This file holds something else.</string>
     <string name="import_caution_torque">Check every value against your service manual, whoever wrote the file.</string>
     <string name="import_caution_schedule">These are the file\'s intervals, not the manufacturer\'s. Check them against your owner\'s manual.</string>
     <string name="import_caution_milestones">Milestones are for reference on the Milestones screen. They don\'t create or change reminders, and they are your figures, not the manufacturer\'s.</string>
@@ -2419,7 +2419,7 @@
     <string name="import_choose">Choose a file</string>
     <string name="import_torque_title">Import torque specs</string>
     <string name="import_torque_intro">Add rows to this vehicle\'s torque specs from a JSON file, or fill in ones that have no value yet. The file is checked first, and you see what it would do before anything is saved.</string>
-    <string name="import_torque_only">This file isn\'t torque specs. Other files are imported from Settings → Import or the vehicle\'s details.</string>
+    <string name="import_torque_only">This file isn\'t torque specs. Other files are imported from the vehicle\'s details.</string>
     <string name="import_schedule_title">Import schedule items</string>
     <string name="import_schedule_intro">Add items to this vehicle\'s maintenance schedule from a JSON file. The file is checked first, and you see what it would do before anything is saved.</string>
     <string name="import_schedule_only">This file isn\'t a maintenance schedule. Import other files from the vehicle\'s details.</string>
