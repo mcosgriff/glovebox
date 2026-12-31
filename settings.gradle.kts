@@ -2,7 +2,12 @@ pluginManagement {
     repositories {
         google()
         mavenCentral()
-        gradlePluginPortal()
+        // The portal serves the Kotlin plugin's marker POM without the .asc signature Central has (and a
+        // different file), so verification fails when a cache makes Gradle take it from there (#642).
+        // Kotlin's plugins come from Central only.
+        gradlePluginPortal {
+            content { excludeGroupByRegex("org\\.jetbrains\\.kotlin(\\..*)?") }
+        }
     }
 }
 plugins {
