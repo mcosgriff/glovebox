@@ -48,7 +48,7 @@ They are reminders in `additional` with the card's figures, never placed on the 
 - **Not taken: AdBlue.** "Reducing Agent (AdBlue), Filling, Every 10,000 miles, TDI engines". The mark takes in
   every TDI, but it is a top-up, not a part replaced; the 2010 cards from the time mark their AdBlue job for
   the 3.0L TDI only, and the 2014–2015 Touareg TDI cards make it a check in every column. Whether it becomes
-  a reminder, and for which TDIs, is one of the open questions on [#552](https://github.com/mcosgriff/glovebox/issues/552).
+  a reminder, and for which TDIs, the owner ruled it left out ([#552](https://github.com/mcosgriff/glovebox/issues/552), 2026-10-31).
   The Minor level's "AdBlue, only at customer request" row ("Diesel") is in the table, table-only.
 - **Automatic:** "0C8: Touareg", every 80,000, the only line naming it: a reminder, in `manualExcluded`.
 - **A/C compressor ribbed belt:** "Ribbed Belt (A/C compressor) - Replace", every 60,000, "Touareg (7P)": a
@@ -56,7 +56,7 @@ They are reminders in `additional` with the card's figures, never placed on the 
 - **AWD clutch.** "AWD Clutch - Change fluid", every 3 years, "All Applicable Vehicles". The Touareg is sold only
   with all-wheel drive, so by the brief's rule for this row it is "Change AWD clutch fluid (AWD)", every 36 months
   by time alone, in `allWheelDriveOnly`, as the owner confirmed for the 2010 Touareg's Haldex row ([#554 A](https://github.com/mcosgriff/glovebox/issues/554#issuecomment-6511795038)).
-  The 2014–2016 cards from the time have no all-wheel-drive row; that difference is one of the open questions on [#552](https://github.com/mcosgriff/glovebox/issues/552).
+  The 2014–2016 cards from the time have no all-wheel-drive row; the owner ruled the reminder stays ([#552](https://github.com/mcosgriff/glovebox/issues/552), 2026-10-31).
 - **Left out, as on the 2017 GTI's list:** rows for other models or engines by the card's own marks; rows marked
   "All Applicable Vehicles" or "All applicable engines" other than the AWD clutch (front axle differential lock
   fluid, the panoramic sunroof service, the belt starter-generator belt, the tire filler bottle), as with "(if applicable)"

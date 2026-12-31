@@ -45,7 +45,7 @@ They are reminders in `additional` with the card's figures, never placed on the 
 - **Automatic:** the CC is named on one transmission line only, "09G: Golf(5K1), Passat/ CC, Beetle", every
   80,000 (a conventional automatic), so it is a reminder, `trans-fluid`, in `manualExcluded`. The
   [2014–2015 cards](volkswagen-cc-2014-2015-2.0t.md) give the CC 2.0T a DSG every 40,000 instead; the reissue
-  is followed, as ruled, and the difference is one of the open questions on [#552](https://github.com/mcosgriff/glovebox/issues/552).
+  is followed, as ruled, and the owner ruled it unchanged ([#552](https://github.com/mcosgriff/glovebox/issues/552), 2026-10-31).
 - **Left out, as on the 2017 GTI's list:** rows for other models or engines by the card's own marks; rows marked
   "All Applicable Vehicles" or "All applicable engines" (the AWD clutch fluid, for a model sold here with
   front-wheel drive only, front axle differential lock
