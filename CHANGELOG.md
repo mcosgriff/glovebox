@@ -1,5 +1,51 @@
 # Changelog
 
+## [0.38.0](https://github.com/mcosgriff/glovebox/compare/v0.37.0...v0.38.0) (2026-12-31)
+
+
+### Features
+
+* **import:** import from History, Schedule and Milestones, the way torque has its own ([#680](https://github.com/mcosgriff/glovebox/issues/680)) ([e827c08](https://github.com/mcosgriff/glovebox/commit/e827c0827efc0f13a41bb857e9016f13652c378f))
+* **import:** imports start from the vehicle; Settings keeps only what is global ([#605](https://github.com/mcosgriff/glovebox/issues/605)) ([#659](https://github.com/mcosgriff/glovebox/issues/659)) ([cca41d0](https://github.com/mcosgriff/glovebox/commit/cca41d071359a5f9dbe3b56d76c654b991aefb9b))
+* **schedules:** jobs the guide starts past the grid become reminders ([#697](https://github.com/mcosgriff/glovebox/issues/697)) ([baea8e7](https://github.com/mcosgriff/glovebox/commit/baea8e7df331a07c0e27ead0fae5ddeeb3f9c88d))
+* **schedule:** Volkswagen reissue lists as the owner ruled on [#552](https://github.com/mcosgriff/glovebox/issues/552) (third round) ([#698](https://github.com/mcosgriff/glovebox/issues/698)) ([35f50fc](https://github.com/mcosgriff/glovebox/commit/35f50fc930a1f209c433b28b81a811f40bb1628e))
+* **torque:** import and export torque specs from the vehicle's torque page ([#606](https://github.com/mcosgriff/glovebox/issues/606)) ([2db53dd](https://github.com/mcosgriff/glovebox/commit/2db53dd66d820a0e5c43c5efa2fe1d7b45d86fc1))
+* **ui:** use Material 3 Expressive's motion scheme ([#683](https://github.com/mcosgriff/glovebox/issues/683)) ([799b04a](https://github.com/mcosgriff/glovebox/commit/799b04aae41b5aa98482387bbb5e17e29694eed9))
+* **vehicles:** Delete vehicle lists milestones, shop recommendations and recall names ([#635](https://github.com/mcosgriff/glovebox/issues/635)) ([b61de3a](https://github.com/mcosgriff/glovebox/commit/b61de3a4f9212c91eb14d05956fb43812b3be400))
+* **vehicles:** Delete vehicle lists milestones, shop recommendations and recall names ([#652](https://github.com/mcosgriff/glovebox/issues/652)) ([b61de3a](https://github.com/mcosgriff/glovebox/commit/b61de3a4f9212c91eb14d05956fb43812b3be400))
+* **vehicles:** looking a VIN up again fills a blank body style and powertrain ([#644](https://github.com/mcosgriff/glovebox/issues/644)) ([#651](https://github.com/mcosgriff/glovebox/issues/651)) ([d13ef3f](https://github.com/mcosgriff/glovebox/commit/d13ef3ffbd84c7f13790846a60f99eca291948ed))
+
+
+### Bug Fixes
+
+* **import:** wording no longer points to Settings → Import or a vehicle chooser ([#660](https://github.com/mcosgriff/glovebox/issues/660)) ([bb8944f](https://github.com/mcosgriff/glovebox/commit/bb8944f87e66ed7a2bacc880faba50311de13296))
+* **import:** wording that pointed to Settings → Import ([#699](https://github.com/mcosgriff/glovebox/issues/699)) ([bb8944f](https://github.com/mcosgriff/glovebox/commit/bb8944f87e66ed7a2bacc880faba50311de13296))
+* **schedule:** a severe interval with miles only shows the normal months on setup and in the editor ([#616](https://github.com/mcosgriff/glovebox/issues/616)) ([#626](https://github.com/mcosgriff/glovebox/issues/626)) ([cb9eb5f](https://github.com/mcosgriff/glovebox/commit/cb9eb5faba24d08710ad70ecf53ca86f6b7091b1))
+* **schedule:** severe use is carried only by items it changes, and both summaries agree ([#643](https://github.com/mcosgriff/glovebox/issues/643)) ([#664](https://github.com/mcosgriff/glovebox/issues/664)) ([e668dd1](https://github.com/mcosgriff/glovebox/commit/e668dd192905e51f15d40ff8273864bfe12aa787))
+
+
+### Code Refactoring
+
+* **import:** a history-import planner, out of ImportViewModel ([#618](https://github.com/mcosgriff/glovebox/issues/618)) ([#648](https://github.com/mcosgriff/glovebox/issues/648)) ([7934ee5](https://github.com/mcosgriff/glovebox/commit/7934ee59fa575dc7943a7dcc8d99eba15dfe3048))
+* **import:** imports write only the columns the file sets, planned again inside their write ([#645](https://github.com/mcosgriff/glovebox/issues/645)) ([2bcc483](https://github.com/mcosgriff/glovebox/commit/2bcc483aefc725459e6768dc41696b9b9e8a2fa8))
+* **import:** imports write only the columns the file sets, planned again inside their write ([#656](https://github.com/mcosgriff/glovebox/issues/656)) ([2bcc483](https://github.com/mcosgriff/glovebox/commit/2bcc483aefc725459e6768dc41696b9b9e8a2fa8))
+* **milestones:** the milestones view built in :data, not in its ViewModel ([#621](https://github.com/mcosgriff/glovebox/issues/621)) ([#625](https://github.com/mcosgriff/glovebox/issues/625)) ([caccdb2](https://github.com/mcosgriff/glovebox/commit/caccdb22537bd5b596729f6fe56a0c3790b9f245))
+* **schedule:** one module that builds and writes a vehicle's schedule items ([#620](https://github.com/mcosgriff/glovebox/issues/620)) ([#632](https://github.com/mcosgriff/glovebox/issues/632)) ([80ef8a3](https://github.com/mcosgriff/glovebox/commit/80ef8a355e946c7d8889ce882c02fd5f4457e101))
+* **service-log:** "what would move" takes the records that will be saved ([#627](https://github.com/mcosgriff/glovebox/issues/627)) ([80b25cc](https://github.com/mcosgriff/glovebox/commit/80b25cc491c572825db0da650e16b3c383086389))
+* **service-log:** Log service options say whether they are catalog lines ([#622](https://github.com/mcosgriff/glovebox/issues/622)) ([#647](https://github.com/mcosgriff/glovebox/issues/647)) ([851e312](https://github.com/mcosgriff/glovebox/commit/851e31238d41ea6194d2d2bfd3eb95307fcc4466))
+* **service-log:** the service log writer takes a service record ([#617](https://github.com/mcosgriff/glovebox/issues/617)) ([#628](https://github.com/mcosgriff/glovebox/issues/628)) ([c819ac9](https://github.com/mcosgriff/glovebox/commit/c819ac9e95204256de7a153888523eebecdf967e))
+* **vehicles:** one answer to what a vehicle owns, for Delete vehicle ([#624](https://github.com/mcosgriff/glovebox/issues/624)) ([#629](https://github.com/mcosgriff/glovebox/issues/629)) ([fa3f8d2](https://github.com/mcosgriff/glovebox/commit/fa3f8d2f4b78f815b635d82143fd5d3529e4f23d))
+* **vehicles:** one module that refreshes a vehicle from its VIN ([#623](https://github.com/mcosgriff/glovebox/issues/623)) ([#630](https://github.com/mcosgriff/glovebox/issues/630)) ([9d51ddb](https://github.com/mcosgriff/glovebox/commit/9d51ddb5545bbef15e70ed47895e28da22e5fac2))
+
+
+### Build System
+
+* **deps:** CameraX 1.7.0, without full Guava in the APK ([#637](https://github.com/mcosgriff/glovebox/issues/637)) ([5143f13](https://github.com/mcosgriff/glovebox/commit/5143f138628f74535565d2c4c8732e43527dedae))
+* **deps:** CameraX 1.7.0, without full Guava in the APK ([#663](https://github.com/mcosgriff/glovebox/issues/663)) ([5143f13](https://github.com/mcosgriff/glovebox/commit/5143f138628f74535565d2c4c8732e43527dedae))
+* **deps:** Compose BOM 2026.11.01 (Compose 1.13, Material 3 1.5) on compileSdk 37.1 ([#662](https://github.com/mcosgriff/glovebox/issues/662)) ([185b6fe](https://github.com/mcosgriff/glovebox/commit/185b6fe4b32d7c6c8bd9c0791b37429a2effb473)), refs [#636](https://github.com/mcosgriff/glovebox/issues/636)
+* **deps:** lifecycle 2.11.1 and the other versions lint asks for ([#631](https://github.com/mcosgriff/glovebox/issues/631)) ([e3d158d](https://github.com/mcosgriff/glovebox/commit/e3d158da73836a2d1eadf6d4d4ffb61b05736fd1))
+* **deps:** trust 10 signing keys whose fingerprints were confirmed, keep 9 ignored ([#638](https://github.com/mcosgriff/glovebox/issues/638)) ([#657](https://github.com/mcosgriff/glovebox/issues/657)) ([891397c](https://github.com/mcosgriff/glovebox/commit/891397c33bbeae232d2f93fb2a0ddb1f914000e1))
+
 ## [0.37.0](https://github.com/mcosgriff/glovebox/compare/v0.36.0...v0.37.0) (2026-11-01)
 
 
