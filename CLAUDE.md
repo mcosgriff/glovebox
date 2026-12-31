@@ -100,6 +100,7 @@ The one exception is `GradleDependency` (a newer library version): only the week
 The owner puts `flow` on an issue to have GitHub Actions build it: `flow-build.yml` (Sonnet) works on branch `issue-N` and
 opens the pull request, and `flow-review.yml` (Opus) reviews it. The owner merges these, never the agent. Don't build an
 issue that has the label.
+The owner's comment `/fix` on such a pull request (`flow-fix.yml`) sends it back to be fixed; other comments start nothing.
 
 ## Modules
 

@@ -1,0 +1,22 @@
+name: Flow fix
+
+# The owner's comment /fix on a pull request that flow built sends it back. How is in mcosgriff/flow-actions.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  actions: write # to start the fix
+  pull-requests: write # to react to the comment
+
+jobs:
+  fix:
+    name: Send it back
+    if: >-
+      github.event.issue.pull_request && startsWith(github.event.comment.body, '/fix') &&
+      github.event.comment.user.login == github.repository_owner
+    runs-on: ubuntu-latest # not thelio: the reaction should come at once, even when CI has every runner
+    timeout-minutes: 5
+    steps:
+      - uses: mcosgriff/flow-actions/fix@main
