@@ -41,10 +41,10 @@ every difference looked at on the page.
 They are reminders in `additional` with the card's figures, never placed on the grid (the owner's ruling of
 2026-10-23, #33).
 
-- **Taken:** air filter 60,000 / 72 mo; brake fluid every 24 months by time alone (USA: 3 years after registration first, then every 2); dust and pollen filter 40,000 / 24 mo.
-- **No spark plugs.** Both spark plug lines name the 2.5L Beetle: "Beetle (2.5l)" on the 40,000 or 4 years
-  line and "Beetle (5C1, 5C7)" (the Beetle and Beetle Convertible) on the 60,000 or 6 years line. Which one is
-  the 2.5L's isn't said, so neither is taken; it is one of the open questions on [#552](https://github.com/mcosgriff/glovebox/issues/552).
+- **Taken:** air filter 60,000 / 72 mo; brake fluid every 24 months by time alone (USA: 3 years after registration first, then every 2); dust and pollen filter 40,000 / 24 mo; spark plugs 40,000 / 48 mo.
+- **Spark plugs.** Both spark plug lines name the 2.5L Beetle: "Beetle (2.5l)" on the 40,000 or 4 years
+  line and "Beetle (5C1, 5C7)" (the Beetle and Beetle Convertible) on the 60,000 or 6 years line. The owner
+  ruled the more specific mark, "(2.5l)", so 40,000 / 48 months ([#552](https://github.com/mcosgriff/glovebox/issues/552), 2026-10-31).
 - **Left out, as on the 2017 GTI's list:** rows for other models or engines by the card's own marks; rows marked
   "All Applicable Vehicles" or "All applicable engines" (the AWD clutch fluid, for a model sold here with
   front-wheel drive only, front axle differential lock

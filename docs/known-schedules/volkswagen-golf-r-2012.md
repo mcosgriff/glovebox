@@ -39,14 +39,14 @@ every difference looked at on the page.
 They are reminders in `additional` with the card's figures, never placed on the grid (the owner's ruling of
 2026-10-23, #33).
 
-- **Taken:** air filter 40,000 / 48 mo ("Golf R (5K)"; "All Vehicles, except Golf R (5K)" is 60,000 or 6 years); brake fluid every 24 months by time alone (USA: 3 years after registration first, then every 2); dust and pollen filter 40,000 / 24 mo; spark plugs 40,000 / 48 mo; rear differential fluid 40,000 / 48 mo ("Rear Axle Differential with Torque Vectoring", "Golf R"); AWD clutch fluid every 36 months by time alone, in `allWheelDriveOnly`.
+- **Taken:** air filter 40,000 / 48 mo ("Golf R (5K)"; "All Vehicles, except Golf R (5K)" is 60,000 or 6 years); brake fluid every 24 months by time alone (USA: 3 years after registration first, then every 2); dust and pollen filter 40,000 / 24 mo; spark plugs 40,000 / 48 mo; AWD clutch fluid every 36 months by time alone, in `allWheelDriveOnly`.
 - **Spark plugs and air filter:** "Golf R" is on the 40,000 or 4 years line of both rows. The spark plug row also
   has "Golf / GTI (5K-2.0T)" on its 60,000 or 6 years line; the Golf R's own mark is taken over the family's,
   as the air filter row ("except Golf R (5K)") reads the Golf R apart. The 2013 card from the time gives 60,000
   or 6 years for both; the reissue is followed, as ruled.
-- **Rear differential:** "Rear Axle Differential with Torque Vectoring - Change fluid", 40,000 or 4 years,
-  "Golf R". The 2013 card from the time has no such job; the issue (#552) named this row when the owner ruled,
-  so it is taken as the 2023–2025 Golf R's list takes it, `rear-diff`.
+- **Not taken: rear differential.** The reissue's "Rear Axle Differential with Torque Vectoring - Change
+  fluid" (40,000 or 4 years, "Golf R") is left off: the owner ruled the Mk6 and Mk7 Golf R had none, it came
+  with the 2022 Mk8 ([#552](https://github.com/mcosgriff/glovebox/issues/552), 2026-10-31).
 - **AWD clutch.** "AWD Clutch - Change fluid", every 3 years, "All Applicable Vehicles": read as on the
   [2018 Golf SportWagen](volkswagen-golf-sportwagen-2018.md) and the Atlas, "Change AWD clutch fluid (AWD)", no
   service line, in `allWheelDriveOnly`, so only a car known to drive two wheels loses it (the brief's rule for an

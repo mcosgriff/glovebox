@@ -47,7 +47,7 @@ They are reminders in `additional` with the card's figures, never placed on the 
   `trans-fluid`, in `manualExcluded`, as on the [2014–2015 list](volkswagen-eos-2014-2015.md).
 - **Not taken:** "Toothed Belt, Camshaft Drive Tensioning Roller (Gas Engine) - Replace", every 100,000 miles,
   "2.0L FSI : EOS, …". The mark names the 2.0L FSI engine, and the reissue doesn't say which Eos has it; the
-  cards either side have no such job. It is one of the open questions on [#552](https://github.com/mcosgriff/glovebox/issues/552).
+  cards either side have no such job. The owner ruled it left out ([#552](https://github.com/mcosgriff/glovebox/issues/552), 2026-10-31).
 - **Left out, as on the 2017 GTI's list:** rows for other models or engines by the card's own marks; rows marked
   "All Applicable Vehicles" or "All applicable engines" (the AWD clutch fluid, for a model sold here with
   front-wheel drive only, front axle differential lock

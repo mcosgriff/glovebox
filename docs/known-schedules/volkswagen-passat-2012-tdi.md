@@ -46,7 +46,7 @@ They are reminders in `additional` with the card's figures, never placed on the 
 - **Not taken: AdBlue.** "Reducing Agent (AdBlue), Filling, Every 10,000 miles, TDI engines". The mark takes in
   every TDI, but it is a top-up, not a part replaced; the 2010 cards from the time mark their AdBlue job for
   the 3.0L TDI only, and the 2014–2015 Touareg TDI cards make it a check in every column. Whether it becomes
-  a reminder, and for which TDIs, is one of the open questions on [#552](https://github.com/mcosgriff/glovebox/issues/552).
+  a reminder, and for which TDIs, the owner ruled it left out ([#552](https://github.com/mcosgriff/glovebox/issues/552), 2026-10-31).
   The Minor level's "AdBlue, only at customer request" row ("Diesel") is in the table, table-only.
 - **Left out, as on the 2017 GTI's list:** rows for other models or engines by the card's own marks; rows marked
   "All Applicable Vehicles" or "All applicable engines" (the AWD clutch fluid, for a model sold here with

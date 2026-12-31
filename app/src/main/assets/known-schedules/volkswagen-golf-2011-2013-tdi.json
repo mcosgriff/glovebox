@@ -758,7 +758,7 @@
     },
     {
       "name": "Replace timing belt",
-      "everyMiles": 220000,
+      "everyMiles": 120000,
       "service": "timing-belt"
     }
   ]

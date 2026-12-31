@@ -41,16 +41,17 @@ every difference looked at on the page.
 They are reminders in `additional` with the card's figures, never placed on the grid (the owner's ruling of
 2026-10-23, #33).
 
-- **Taken:** air filter 60,000 / 72 mo; brake fluid every 24 months by time alone (USA: 3 years after registration first, then every 2); dust and pollen filter 40,000 / 24 mo; diesel fuel filter 60,000; timing belt (diesel) 220,000.
+- **Taken:** air filter 60,000 / 72 mo; brake fluid every 24 months by time alone (USA: 3 years after registration first, then every 2); dust and pollen filter 40,000 / 24 mo; diesel fuel filter 60,000; timing belt (diesel) 120,000.
 - **Fuel filter:** every 60,000 miles; "Golf" is on that line in every year read (Touareg's is 40,000). The 2010
   card from the time gives 20,000.
-- **Timing belt:** "Every 220,000 miles, Golf(5K1) from 2009" in every year read; "Golf(5K up to 2009)" is on
-  the 130,000 line. The 2011–2013 Golf is the 5K1, so 220,000, as an `additional` reminder (it falls far past
-  the grid). The 2010 card from the time gives 120,000; the reissue is followed, as ruled.
+- **Timing belt:** the reissues print "Every 220,000 miles, Golf(5K1) from 2009" in every year read; "Golf(5K up
+  to 2009)" is on the 130,000 line. The owner ruled 120,000, as on the 2010 card from the time, not the
+  reissue's figure ([#552](https://github.com/mcosgriff/glovebox/issues/552), 2026-10-31), as an `additional`
+  reminder (it falls past the grid).
 - **Not taken: AdBlue.** "Reducing Agent (AdBlue), Filling, Every 10,000 miles, TDI engines". The mark takes in
   every TDI, but it is a top-up, not a part replaced; the 2010 cards from the time mark their AdBlue job for
   the 3.0L TDI only, and the 2014–2015 Touareg TDI cards make it a check in every column. Whether it becomes
-  a reminder, and for which TDIs, is one of the open questions on [#552](https://github.com/mcosgriff/glovebox/issues/552).
+  a reminder, and for which TDIs, the owner ruled it left out ([#552](https://github.com/mcosgriff/glovebox/issues/552), 2026-10-31).
   The Minor level's "AdBlue, only at customer request" row ("Diesel") is in the table, table-only.
 - **Left out, as on the 2017 GTI's list:** rows for other models or engines by the card's own marks; rows marked
   "All Applicable Vehicles" or "All applicable engines" (the AWD clutch fluid, for a model sold here with

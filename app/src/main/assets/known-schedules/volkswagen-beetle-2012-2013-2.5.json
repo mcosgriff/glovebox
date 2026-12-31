@@ -726,6 +726,12 @@
       "everyMiles": 40000,
       "everyMonths": 24,
       "service": "cabin-air"
+    },
+    {
+      "name": "Replace spark plugs",
+      "everyMiles": 40000,
+      "everyMonths": 48,
+      "service": "spark-plugs"
     }
   ]
 }
