@@ -1,7 +1,7 @@
 name: Flow build
 run-name: "${{ inputs.issue && format('Autofix #{0}', inputs.issue) || github.event.issue.title }}"
 
-# The flow label builds an issue. With flow-autofix too, the first review that needs changes starts this again.
+# The flow label builds an issue. A review that needs changes starts this again (with flow-autofix), and so does /fix.
 # What Claude is told and allowed is in mcosgriff/flow-actions; only what's particular to this project is here.
 
 on:
