@@ -60,10 +60,11 @@ first read it; a later list from this card should read it the same way, or say w
 
 ## This list
 
-- **One list for every engine.** The 2018 Jetta was the 1.4T, the 1.8T and the GLI's 2.0T, and vPIC's
-  model list for Volkswagen, 2018 (`GetModelsForMakeYear`, read 2026-10-29), names them all "Jetta" (no
-  "GLI"). The card's only rows that differ by Jetta engine are the 1.4L's belt checks (below), and the spark
-  plug row covers all three, so the list names no engine.
+- **The list for every engine but the 1.4T.** The 2018 Jetta was the 1.4T, the 1.8T and the GLI's 2.0T, and
+  vPIC's model list for Volkswagen, 2018 (`GetModelsForMakeYear`, read 2026-10-29), names them all "Jetta" (no
+  "GLI"). The card's only rows that differ by Jetta engine are the 1.4L's belt checks, which are on
+  [the 1.4T's list](volkswagen-jetta-2018-1.4t.md). The spark plug row covers all three engines, so this list
+  names no engine, and it is also the list for a 2018 Jetta whose engine isn't on record.
 - **The rows are the [2018 GTI's](volkswagen-gti-2018.md)**, in that list's wording, but for two:
   - **the hood latch** is left out by its own words, "Does not apply to: … Jetta" (on the GTI's list it is
     left out and asked);
