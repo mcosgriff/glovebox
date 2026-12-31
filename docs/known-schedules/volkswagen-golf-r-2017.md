@@ -37,11 +37,10 @@ every difference looked at on the page.
 They are reminders in `additional` with the card's figures, never placed on the grid (the owner's ruling of
 2026-10-23, #33).
 
-- **Taken:** air filter 60,000 / 72 mo; brake fluid every 24 months by time alone (USA: 3 years after registration first, then every 2); dust and pollen filter 40,000 / 24 mo; spark plugs 40,000 / 48 mo; rear differential fluid 40,000 / 48 mo ("Rear Axle Differential with Torque Vectoring", "Golf R"); AWD clutch fluid every 36 months by time alone, in `allWheelDriveOnly`.
+- **Taken:** air filter 60,000 / 72 mo; brake fluid every 24 months by time alone (USA: 3 years after registration first, then every 2); dust and pollen filter 40,000 / 24 mo; spark plugs 40,000 / 48 mo; AWD clutch fluid every 36 months by time alone, in `allWheelDriveOnly`.
 - **Spark plugs:** "Golf R", 40,000 or 4 years. The air filter is "All Vehicles" here, 60,000 or 6 years.
-- **Rear differential:** "Rear Axle Differential with Torque Vectoring - Change fluid", 40,000 or 4 years,
-  "Golf R", as on the [2012 list](volkswagen-golf-r-2012.md). The 2016 and 2018 cards from the time have no such
-  job.
+- **Not taken: rear differential.** The reissue's "Rear Axle Differential with Torque Vectoring" row is left
+  off, as on the [2012 list](volkswagen-golf-r-2012.md): the Mk6 and Mk7 Golf R had none ([#552](https://github.com/mcosgriff/glovebox/issues/552), 2026-10-31).
 - **AWD clutch.** "AWD Clutch - Change fluid", every 3 years, "All Applicable Vehicles": read as on the
   [2018 Golf SportWagen](volkswagen-golf-sportwagen-2018.md) and the Atlas, "Change AWD clutch fluid (AWD)", no
   service line, in `allWheelDriveOnly`, so only a car known to drive two wheels loses it (the brief's rule for an
