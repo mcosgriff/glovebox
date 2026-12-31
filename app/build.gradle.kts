@@ -61,6 +61,23 @@ android {
         debug {
             applicationIdSuffix = ".debug"
         }
+        // The end-to-end test against minified code (#151). Only present when asked for with
+        // -Pglovebox.minifiedCheck (the end-to-end workflow), so `build` neither minifies twice nor runs
+        // every unit test twice. It copies `release` (R8, shrunk resources, the same rules) but is signed with
+        // the debug key, so no test job ever needs the real one, and carries x86_64 as well as arm64 so it
+        // installs on the x86_64 emulator of GitHub's runners (the shipped APK stays arm64 only, #123).
+        // Never released.
+        if (providers.gradleProperty("glovebox.minifiedCheck").isPresent) {
+            create("minifiedCheck") {
+                initWith(getByName("release"))
+                applicationIdSuffix = ".minified"
+                signingConfig = signingConfigs.getByName("debug")
+                matchingFallbacks += "release"
+            }
+            // The instrumented test runs against this build type; EndToEndTest drives the app from outside
+            // (UI Automator), so it needs no keep rules.
+            testBuildType = "minifiedCheck"
+        }
     }
 
     androidResources {
@@ -159,7 +176,7 @@ androidComponents {
     // both copied from `release` and so arm64 only. They run on an emulator, which on a PC is x86_64, so
     // those two carry that too. They are never released: the release APK stays arm64 only (#123).
     finalizeDsl { android ->
-        listOf("nonMinifiedRelease", "benchmarkRelease").forEach { name ->
+        listOf("nonMinifiedRelease", "benchmarkRelease", "minifiedCheck").forEach { name ->
             android.buildTypes.findByName(name)?.ndk?.abiFilters?.add("x86_64")
         }
     }

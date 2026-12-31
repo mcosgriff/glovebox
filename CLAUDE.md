@@ -153,7 +153,10 @@ Each has an ADR in `docs/adr/` with its reasons and the options turned down; rea
 - **The release APK is 64-bit ARM only** (`abiFilters`, #123): 22 MB where four ABIs made 49. One APK per
   release, as `release.yml` and Obtainium expect: **don't add an ABI back or split the APK without asking.**
   Debug builds carry every ABI; `nonMinifiedRelease` and `benchmarkRelease` also carry x86_64 for emulators
-  (`finalizeDsl`) and are never released.
+  (`finalizeDsl`) and are never released. So does `minifiedCheck` (#151): `release` minified, signed with the debug
+  key, present only with `-Pglovebox.minifiedCheck`, which runs `EndToEndTest` against minified code:
+  `./gradlew -Pglovebox.minifiedCheck -Pandroid.testInstrumentationRunnerArguments.class=io.cosgriff.glovebox.e2e.EndToEndTest connectedMinifiedCheckAndroidTest`
+  (`TextReaderTest` calls app classes, which have no keep rules, so it stays on the debug build).
 - **NHTSA recalls are by year/make/model**; the public API can't confirm repair status for a VIN. The user
   marks recalls done, and the app links to the maker's VIN lookup.
 - **applicationId `io.cosgriff.glovebox` must never change. The release signing key must never change.** The
