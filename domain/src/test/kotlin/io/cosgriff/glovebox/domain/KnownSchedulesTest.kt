@@ -370,6 +370,27 @@ class KnownSchedulesTest {
     }
 
     @Test
+    fun `a check the guide starts past the grid's end is a reminder from its first mileage (#551)`() {
+        val jetta = KnownSchedules.match(bundled, 2018, "Volkswagen", "Jetta", "1.4L 4-cyl")!!
+        assertEquals("volkswagen-jetta-2018-1.4t", jetta.id)
+        listOf("Check coolant pump toothed belt", "Check timing belt").forEach { name ->
+            val item = jetta.additional.single { it.name == name }
+            assertEquals(150_000, item.firstAt)
+            assertEquals(20_000, item.normal.miles)
+            assertTrue(jetta.milestones.none { m -> m.work.any { it.name == name } })
+        }
+        // The other 2018 Jetta engines keep the list without them.
+        val other = KnownSchedules.match(bundled, 2018, "Volkswagen", "Jetta", "1.8L 4-cyl")!!
+        assertEquals("volkswagen-jetta-2018", other.id)
+        assertTrue(other.additional.none { it.name.contains("belt", ignoreCase = true) })
+
+        val touareg = KnownSchedules.match(bundled, 2010, "Volkswagen", "Touareg", "3.0L 6-cyl", "Diesel")!!
+        val adblue = touareg.additional.single()
+        assertEquals(125_000, adblue.firstAt)
+        assertEquals(5_000, adblue.normal.miles)
+    }
+
+    @Test
     fun `the 4Runner list is the maintenance log of Toyota's guide`() {
         val list = KnownSchedules.match(bundled, 2020, "TOYOTA", "4Runner")!!
         assertEquals(2017..2024, list.years)

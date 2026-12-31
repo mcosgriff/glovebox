@@ -15,9 +15,10 @@ in [known-schedules.md](../known-schedules.md). Every Touareg card read, and wha
 - **The AdBlue check between the columns.** "AdBlue® Fluid: Check fluid level and add if necessary" is drawn in
   every column, and the card's notes add it "At 5K, 15K, 25K, 35K" and "At 45K, 55K, 65K, 75K, 85K, 95K, 105K,
   115K, 125K and every 5K after". The table has it at every 5,000 from 5,000 to 120,000: the points between the
-  columns are milestones of their own with only that check. It is an inspection, so table-only. **125,000 and
-  "every 5,000 after" are past the grid's end** and aren't in the table (rule 9); asked on
-  [#451](https://github.com/mcosgriff/glovebox/issues/451#issuecomment-6492650721).
+  columns are milestones of their own with only that check, table-only. **125,000 and "every 5,000 after" are
+  past the grid's end**, so they are an `additional` reminder, "Check AdBlue level and top up (from 125,000
+  miles)", `firstAtMiles` 125,000, every 5,000 (the owner's ruling of 2026-10-31, #551, C: rule 7's exception for
+  jobs past the grid). Its name differs from the table's line, since a job can't be in both.
 - Rows and names, in the wording of the [2010 Jetta TDI](volkswagen-jetta-2010-tdi.md) list where it is the same
   job:
   - "Dust and pollen filter: Replace" at every 20,000, **with no time limit**: this card has no "every 2 years"
@@ -47,6 +48,7 @@ in [known-schedules.md](../known-schedules.md). Every Touareg card read, and wha
   hybrid, but the fuel is set as on the later TDI lists.
 - Reminders: engine oil 10,000 / 12 mo; tire rotation 10,000; dust and pollen filter 20,000; fuel filter 40,000;
   air filter and tire pressure sensors 60,000 / 72 mo; Haldex clutch oil every 36 months by time alone (AWD);
-  brake fluid every 24 months by time alone (the card says at 3 years first, then every 2).
+  brake fluid every 24 months by time alone (the card says at 3 years first, then every 2); AdBlue check
+  from 125,000 miles, every 5,000.
 - **Oil 12 months**, from the 2010 reissue (the owner's ruling of 2026-10-28, #517). The table has none.
 - Left out: the dealer's service sticker, and the grey "Carefree Maintenance" shading of the first three columns.

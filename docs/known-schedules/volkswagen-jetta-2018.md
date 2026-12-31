@@ -60,21 +60,21 @@ first read it; a later list from this card should read it the same way, or say w
 
 ## This list
 
-- **One list for every engine.** The 2018 Jetta was the 1.4T, the 1.8T and the GLI's 2.0T, and vPIC's
-  model list for Volkswagen, 2018 (`GetModelsForMakeYear`, read 2026-10-29), names them all "Jetta" (no
-  "GLI"). The card's only rows that differ by Jetta engine are the 1.4L's belt checks (below), and the spark
-  plug row covers all three, so the list names no engine.
+- **The list for every engine but the 1.4T.** The 2018 Jetta was the 1.4T, the 1.8T and the GLI's 2.0T, and
+  vPIC's model list for Volkswagen, 2018 (`GetModelsForMakeYear`, read 2026-10-29), names them all "Jetta" (no
+  "GLI"). The card's only rows that differ by Jetta engine are the 1.4L's belt checks, which are on
+  [the 1.4T's list](volkswagen-jetta-2018-1.4t.md). The spark plug row covers all three engines, so this list
+  names no engine, and it is also the list for a 2018 Jetta whose engine isn't on record.
 - **The rows are the [2018 GTI's](volkswagen-gti-2018.md)**, in that list's wording, but for two:
   - **the hood latch** is left out by its own words, "Does not apply to: … Jetta" (on the GTI's list it is
     left out and asked);
   - **both gearbox rows are left out** (point 9): the GLI's 6-speed DSG and the 1.4T's and 1.8T's
     automatic are all "Jetta" to vPIC, and the card doesn't say which engine has which; asked on #440, as on
     #443.
-- **Left out, asked on #440: the 1.4L Jetta's belt checks.** "Coolant pump toothed belt: Check" and "Timing
-  belt: Check", "At 150,000 miles, then every 20,000 miles (*1.4L Jetta only)". They are additional items, so
-  they belong in no column, but they are inspections, which the rules don't make reminders (rule 7), and both
-  start past the grid's end. Nothing in the format holds a check that is neither on the table nor a reminder.
-  A 1.4T owner should know they are on the card.
+- **The 1.4L Jetta's belt checks are on the [1.4T's list](volkswagen-jetta-2018-1.4t.md)**, not this one:
+  "Coolant pump toothed belt: Check" and "Timing belt: Check", "At 150,000 miles, then every 20,000 miles
+  (*1.4L Jetta only)", are reminders from 150,000 (rule 7's exception for jobs past the grid, #551). This list is
+  for the other engines (and any 2018 Jetta whose engine isn't on record), so it has neither.
 - Left out as not the Jetta's: the AWD clutch fluid (point 8), the 3.6L's spark plugs, the 7-speed DSG, the
   trailer hitch, the convertible top, and the sunroof water drains (Passat only).
 - Reminders: engine oil 10,000 / 12 mo; additional items as in point 5; spark plugs 40,000 / 48 mo.
