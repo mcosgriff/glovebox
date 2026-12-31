@@ -34,7 +34,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55 # the App's token lasts an hour
     steps:
-      - uses: mcosgriff/flow-actions/start@8902f34e425ea6f9f989d81463596747877cc4a4
+      # Not pinned, unlike every other action here: flow-actions is the owner's own repository, and a change on its
+      # main should apply here on the next run.
+      - uses: mcosgriff/flow-actions/start@main
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -46,7 +48,8 @@ jobs:
           GRADLE_BUILD_ACTION_CACHE_KEY_JOB: unit-tests
         with:
           cache-read-only: true
-      - uses: mcosgriff/flow-actions/build@8902f34e425ea6f9f989d81463596747877cc4a4
+      # Not pinned either (see start, above).
+      - uses: mcosgriff/flow-actions/build@main
         with:
           claude-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           tools: Bash(./gradlew:*),Bash(uv:*)
