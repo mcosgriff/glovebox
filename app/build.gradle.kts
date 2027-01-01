@@ -73,9 +73,11 @@ android {
                 applicationIdSuffix = ".minified"
                 signingConfig = signingConfigs.getByName("debug")
                 matchingFallbacks += "release"
+                // What the test APK borrows from the app, which R8 would otherwise drop.
+                proguardFile("proguard-minified-check.pro")
             }
-            // The instrumented test runs against this build type; EndToEndTest drives the app from outside
-            // (UI Automator), so it needs no keep rules.
+            // The instrumented test runs against this build type. EndToEndTest drives the app from outside
+            // (UI Automator), so none of the app's own code is kept for it.
             testBuildType = "minifiedCheck"
         }
     }
