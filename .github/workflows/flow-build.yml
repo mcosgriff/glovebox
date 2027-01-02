@@ -59,6 +59,9 @@ jobs:
         id: build
         with:
           claude-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # The repo's own variables, if it has them. A run with an issue number is a fix.
+          model: ${{ inputs.issue && vars.FLOW_FIX_MODEL || !inputs.issue && vars.FLOW_BUILD_MODEL || '' }}
+          effort: ${{ inputs.issue && vars.FLOW_FIX_EFFORT || !inputs.issue && vars.FLOW_BUILD_EFFORT || '' }}
           tools: Bash(./gradlew:*),Bash(uv:*)
           instructions: |
             - Follow CLAUDE.md and CODING_STANDARDS.md. The JDK and the Android SDK are installed; there's no emulator, so

@@ -38,3 +38,5 @@ jobs:
       - uses: mcosgriff/flow-actions/review@main
         with:
           claude-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          model: ${{ vars.FLOW_REVIEW_MODEL }} # the repo's own variables, if it has them
+          effort: ${{ vars.FLOW_REVIEW_EFFORT }}
